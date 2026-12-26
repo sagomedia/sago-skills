@@ -1,0 +1,4 @@
+interface:
+  display_name: "SAGO Video Editor"
+  short_description: "Direct, edit and verify ads from brief to delivery"
+  default_prompt: "Use $muse-video-editor to inspect my material, direct the story and cut the finished video. Request only missing shots, voice or music."

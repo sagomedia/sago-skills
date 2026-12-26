@@ -1,0 +1,73 @@
+# Offline tools
+
+Run from this skill directory or replace `scripts/` with its absolute path. Write outputs into a private project folder. Use Python 3.10 or later. Only media inspection, return checks and finishing also require FFmpeg and FFprobe on PATH. No package install, account or network is necessary for these scripts. They do not generate video, speech or music. Inspect untrusted media and archives in an appropriate local environment before use.
+
+## Inspect and match
+
+```sh
+python3 scripts/inspect_media.py /project/incoming --hash --verify --levels --csv /project/inventory.csv
+python3 scripts/check_returns.py /project/Expected.csv /project/returns
+```
+
+The CSV is an inventory of audiovisual files. Review photographs and text separately. Decode verifies readable streams. Levels use the first audio track. A hash detects exact duplicate bytes. File names alone cannot establish rights, a usable performance or a matching subject.
+
+Extract a request packet and the returned media to separate folders. The matcher fully decodes each matched file and looks recursively for a **file stem** equal to the ID, ignoring case and extension. Preserve the original and make a named working copy if needed. It exits nonzero for a missing required take, ambiguous matches or unreadable expected media. Optional omissions, extra files and timing differences are reported for editorial judgement. A manual plan can use just these columns.
+
+```csv
+id,kind,target_seconds,required
+M01,video,8,yes
+V01,voice,25,yes
+B02,music,30,no
+```
+
+## Prepare only what is missing
+
+Use UTF-8 JSON. Paths are relative to the plan, inside that folder. Use unique IDs without spaces. The ordered lists determine priority. Output archives must be new. Open each finished ZIP and review the files before handing it over.
+
+```sh
+python3 scripts/packets.py muse /project/shots.json /project/Muse-v1.zip
+python3 scripts/packets.py voice /project/voice.json /project/Voice-v1.zip
+python3 scripts/packets.py music /project/music.json /project/Music-v1.zip
+```
+
+**shots.json** pairs each approved image or video with its motion instruction and adds Expected.csv. Shorten or replace the sample to match the actual generator.
+
+```json
+{"shots":[{"id":"M01","seconds":8,"aspect":"16:9","source":"refs/counter.png",
+"prompt":"Eight seconds. Keep all three chairs fixed. The owner looks up once and holds. Leave one second at each end. Silent, locked camera, no titles.",
+"accept":"Three chairs remain in place. Face and hands stay consistent.","required":true}]}
+```
+
+**voice.json** produces numbered speech-only text files, Blocks.json and Assignment.txt. Keep the wording intact. Supply only the styles and tags confirmed on the current page. If styles are omitted, the packet flags the default presets as provisional until checked. A continuous turn has one style. Put a speaker change in a new turn. The first role is Speaker 1. Take durations depend on the performance. Use a separate return plan when aiming for a timed slot.
+
+```json
+{"voices":{"Owner":"Warm Tamil, medium pitch","Customer":"Conversational Tamil, lower pitch"},
+"available_styles":["Friendly","Calm"],"approved_tags":["<short pause>"],
+"turns":[{"role":"Customer","style":"Calm","text":"தயாரா?"},
+{"role":"Owner","style":"Friendly","text":"தயார். <short pause> வாங்க!"}]}
+```
+
+**music.json** makes one separate Lyria prompt and placement note per cue plus Expected.csv. The suggested filename is not a conversion request. Preserve a native MP3 if that's the return.
+
+```json
+{"cues":[{"id":"B01","seconds":30,"placement":"Opening to first decision, leave a clean tail.",
+"prompt":"Original 30-second instrumental. Soft brushed percussion and sparse felt piano. Leave space for speech. Resolve at 26 seconds and decay naturally. No vocals.",
+"accept":"Understands the price at normal speaking volume. No hard cut at end."}]}
+```
+
+## Join and verify
+
+Cut, grade, compose graphics and mix **first**. The assembler joins finished sections without another picture encode. It is a focused option for integer frame rates. For fractional frame rates, HDR, alternate codecs, embedded chapters or extra tracks use an appropriate project timeline and verify its exact time base separately.
+
+Use silent, zero-based, constant-rate, progressive H.264 MP4 parts with square pixels, yuv420p and identical encoding settings. Use one continuous mono or stereo PCM WAV at 48 kHz matching the total picture length to within one sample. Frame counts are exclusive lengths. Here the first part takes frames 0 through 24. The next starts at 25. At 24 fps, 48 frames require 96,000 samples per channel.
+
+```json
+{"fps":24,"language":"tam","parts":[{"file":"one.mp4","frames":25},{"file":"two.mp4","frames":23}],"mix":"Mix.wav"}
+```
+
+```sh
+python3 scripts/finish.py assemble /project/cut.json /project/watch-v1.mp4
+python3 scripts/finish.py check /project/watch-v1.mp4 --fps 24 --frames 48
+```
+
+Both commands validate the output's frame timestamps, audio packet continuity, length and full decode. They report dimensions, colour metadata, loudness, true peak and checksum. Compare to the actual brief. Silence and clipped audio can still decode correctly. Review sync, the spoken facts, visual joins, captions and end contact by eye and ear. See [finishing](finishing.md).
