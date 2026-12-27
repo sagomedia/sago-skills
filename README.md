@@ -73,6 +73,34 @@ A curated, battle-tested suite of agentic skills and automation CLI drivers for 
 
 ---
 
+### 5. `sago-video` (Ad Director & Dual-Engine AI Video Production)
+- **Path:** `skills/sago-video/`
+- **Capabilities:**
+  - **6 evidence-driven gates** (`01 Discover → 02 Pitch → 03 Screenplay → 04 Visual Lock → 05 Production → 06 Edit & QA`) enforced via `scripts/gate.py` so agents never rush past decisions or fake rough renders.
+  - **Ad-director conversation & live niche research:** Researches real niche/regional ads (honestly tagged `watched` vs `read`) and asks 1–2 sharp questions instead of an intake form.
+  - **Visible cross-provider ideation in bb:** Dynamically discovers top models per family across live providers (e.g., Astra, Neon, Opus), spawns one visible child thread per model with the exact same brief, never invents an extra director story, and revises in place inside the original thread.
+  - **In-house image lock (0 video credits):** Coding agent generates 1-actor-per-sheet 3-panel character sheets, clean prop/set plates, storyboard contact sheets, and full-res native `16:9`/`9:16` start & end keyframes before any video generation.
+  - **Dual external video engine:** Supports **Muse Video 2** (multi-modal `@Image`/video/audio refs, audio-driven lip-sync) and **Google Flow / Veo 3.1 / Flow Agent** (pinned Project Style Rules, max-3 `@` Ingredients to Video, Frames to Video start/end bookends, Scenebuilder Extend/Jump To, Fast pilot before Quality).
+  - **Speech, music & anti-HTML commercial editing:** Natural speech routing (native synced dialogue, verified Google AI Studio Gemini 3.8 Flash TTS, off-screen/VO, or visual-only + dry SFX + Lyria 4), dedicated visible section editors, and a 7-point Director QA Gate with a 5-frame HTML Freeze Test contact sheet (`inspect_media.py --qa-sheet`).
+- **CLI Tools:**
+  ```bash
+  # Track and enforce production gates
+  python3 skills/sago-video/scripts/gate.py init production.json --title "Campaign"
+  python3 skills/sago-video/scripts/gate.py next production.json
+  python3 skills/sago-video/scripts/gate.py check production.json generate-video
+
+  # Package offline ZIPs for Muse, Google Flow, AI Studio TTS, Lyria 4, or SFX
+  python3 skills/sago-video/scripts/packets.py flow plan.json Flow-v1.zip
+  python3 skills/sago-video/scripts/packets.py muse plan.json Muse-v1.zip
+  python3 skills/sago-video/scripts/packets.py voice plan.json Voice-v1.zip
+
+  # Verify returns and generate 5-frame HTML Freeze Test QA sheet
+  python3 skills/sago-video/scripts/inspect_media.py ./returns --verify --match Expected.csv
+  python3 skills/sago-video/scripts/inspect_media.py ./cut.mp4 --qa-sheet ./qa.png
+  ```
+
+---
+
 ## 🛠️ Requirements & Setup
 
 - **Python 3.10+**
