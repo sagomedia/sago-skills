@@ -14,26 +14,29 @@ Choose one editor. The bb plugin includes its own skill. The `muse-video-editor`
 
 ## Direct a new film
 
-In a fresh bb conversation, start with the brief and any real source files. This example authorizes **one pair of idea workers** using your provider quota.
+Start a fresh bb thread. This example authorizes one round of three named contributors using your provider quota.
 
 ```text
-Use the sago-video skill. I want a 20-second Tamil spot about a tailor
-returning a repaired shirt. The viewer should see how the repair holds.
-Use Gemini Neon and Claude Opus as two independent bb workers for one
-idea round. Bring me two options and your recommendation. Let me choose.
+Use the sago-video skill. We need a 20-second Tamil spot for a tailor.
+The customer should see how the repair holds. Research this market and
+ask about anything that would change the direction. Use a visible bb
+child thread each for Astra, Neon and Opus. Give each the same brief.
+Summarize their ideas, link the originals and let me choose.
 ```
 
-You can just describe the job and let the director ask about using workers. For Codex start with `$muse-video-editor` and for Claude Code use `/muse-video-editor`. Use the host's available collaborators. A requested pair must be verified. If a model is missing, the director should say so and agree a fallback with you.
+Open a contributor from the summary or expand the parent in bb to see the full treatment. For a change, say “Keep Neon’s ending. Ask Neon to make the opening quieter.” The director returns to that child, checks the revision and tells you what changed. The other writers keep their work.
+
+The lead can be Codex or any provider in bb. The [bb guide](bb-plugin-sago-video/skills/sago-video/references/bb.md#run-the-idea-session) covers live model checks, same-thread corrections and recovery. If a requested model is missing, the director should agree a fallback with you. In standalone Codex or Claude Code, use the portable skill with that host's collaboration tools.
 
 | What you give the director | What you should get back |
 |---|---|
-| Brief or source link | A few questions only if they change the film, then two different openings, proof, endings and trade-offs. You pick or change the direction. |
-| Chosen direction | Script, timed screenplay, shot list and a plan for picture, dialogue, music and effects. Review the plan before production. |
-| Approved plan | Just the missing prompts, references, return names and acceptance checks, in the order needed. The director waits for each required return. |
-| Raw takes | Timecoded decisions on what to keep, trim, repair or replace. A needed retake comes with its revised prompt. The director waits for the fix. |
-| Usable footage and permission to edit | A checked cut, with timing based on the real performances. A direct edit can start at footage review. |
+| Brief or link | A focused conversation and relevant examples from your market, then a comparison of the original proposals with links and a recommendation. |
+| Chosen direction | A script, timed screenplay and a plan for footage, reference images, performance and sound. Review it before production. |
+| Approved plan | Only missing references, prompts, return names and pass criteria in dependency order. The director waits for required files. |
+| Returned takes | Timecoded decisions on what to keep, trim, repair or replace. Each necessary retake comes with a revised prompt. |
+| Usable footage and permission to edit | A checked film. When team editing is authorized, section editors deliver real cuts and the lead inspects the performances, joins, sound and final export. A direct edit starts at footage review. |
 
-A visible character can speak in the original take or lip-sync to an approved recording. The [linked example](muse-video-editor/references/tools.md#link-the-performance-to-the-shot) connects shot, words, role and timing. Other scenes can use off-screen dialogue, narration, sound effects or silence. Skip the voice steps entirely when the scene needs no separate recording. The director should never treat a pronunciation check as approval of a story.
+Use [separate ingredient references](muse-video-editor/references/tools.md#multiple-references) to keep a person, product or location consistent when the video tool supports it. A visible character can speak in the original take or lip-sync to an approved recording. The [linked example](muse-video-editor/references/tools.md#link-the-performance-to-the-shot) connects shot, words, role and timing. Skip voice generation entirely for scenes that need no separate recording.
 
 ## Set up bb
 

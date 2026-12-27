@@ -11,7 +11,7 @@ PORTABLE = ROOT / 'muse-video-editor'
 PLUGIN = ROOT / 'bb-plugin-sago-video'
 SKILL = PLUGIN / 'skills' / 'sago-video'
 COMMON = [
-    'references/direction.md', 'references/production.md', 'references/voice.md',
+    'references/direction.md', 'references/research.md', 'references/production.md', 'references/voice.md',
     'references/finishing.md', 'references/tools.md',
     'scripts/inspect_media.py', 'scripts/check_returns.py', 'scripts/packets.py', 'scripts/finish.py',
 ]
@@ -20,7 +20,7 @@ BUNDLES = {
     'SAGO-Video-bb.zip': (PLUGIN, [
         'README.md', 'app.tsx', 'server.ts', 'studio.ts', 'studio.css', 'package.json',
         'package-lock.json', 'tsconfig.json', 'test.mjs',
-        *['skills/sago-video/' + suffix for suffix in ['SKILL.md', 'references/bb.md', 'scripts/ideas.js', *COMMON]],
+        *['skills/sago-video/' + suffix for suffix in ['SKILL.md', 'references/bb.md', 'scripts/crew.py', *COMMON]],
     ]),
 }
 

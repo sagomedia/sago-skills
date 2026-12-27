@@ -21,22 +21,58 @@ Use the ID returned by start. Roles produce instructions only. Check the actual 
 
 ## Run the idea session
 
-This is a concrete two-worker session. Use it for a new concept when the creator explicitly requests or authorizes multi-agent work and the host permits it. A creator can request this in one line.
+Use **one named, visible child thread per selected model**. A creator should be able to expand the parent in bb, open an idea and return to its author. Do this from any bb lead, including Codex, Claude or Gemini. The active chat's native agent list may expose only one provider. A single-use workflow result, a fork, a hidden helper or simulated personalities lose the revision path.
 
-> Use sago-video. Run two bb workers, Gemini Neon and Claude Opus, to develop two concepts with me. Bring me the choice before production.
+### Choose the team
 
-If the brief says only “make an ad”, first inspect the brief and the available models. Where worker permission is needed, ask once alongside any real creative unknowns. For example, “May I use two bb workers and your provider quota for a Neon performance idea and an Opus visual idea, then bring both back for you to choose?” Stop until answered. Reuse existing approval for the specified session. Never start another pair for a routine return or treat approval for two calls as an unlimited budget.
+1. Read `bb status --json`, `bb guide threads` and `bb guide thread-messaging`. Confirm the current parent, project and attached environment. Use the host's delegation permissions. If the creator requests a team or specific collaborators, use that authorization within scope. A separate creative round, edit or paid generation has its own scope. A solo or narrowly assigned job stays solo. Workers never recruit workers.
+2. Resolve the real skill folder as `SKILL_DIR`. From the parent use the [crew helper](../scripts/crew.py). `catalog` queries `bb provider list` and the model catalog of **each available provider** in the current environment. Check errors, model descriptions, supported reasoning, real access, local media and file tools, quota, privacy and deadline. Listing is only a capability check. Do not switch the creator's account or thread model.
+3. For an open round, prefer **Astra 6.3, Gemini Neon and Claude Opus**, one independent author each, including an Astra child even if Astra is the director. Verify live IDs. Compare the strongest suitable choices by task across all providers. A provider can carry multiple families. Two provider routes to the same underlying model count once. Consider genuinely distinct capable options within the approved scope. Never automatically launch every catalog entry. If a named model cannot run, identify it, preserve the other work and agree a substitute or reduced round unless already delegated.
+4. Use the same short, sanitized [research brief](research.md) and the same goal for all authors. Let each decide its own creative approach. Keep prior competing answers out. Give each a human title such as “Pickup · Neon · Story”. A contributor's full treatment belongs in their thread. Record the author, provider, model, thread ID, version, accepted changes and status privately. The main conversation gets the director's checked summaries with `@thread:thr_…` mentions. No fourth story, automatic blend or silent rewrite.
 
-1. Check the active environment. Run `bb provider list --environment "$BB_ENVIRONMENT_ID" --json`. Inspect `bb provider models PROVIDER --environment "$BB_ENVIRONMENT_ID" --json` for the available providers, including those outside the origin provider. Identify the requested models by their actual display names. Verify each with `bb provider models PROVIDER --environment "$BB_ENVIRONMENT_ID" --selected-model MODEL --json`. Check reasoning support, access and remaining scope. Do not change accounts or providers on the creator's thread.
-2. Read [ideas.js](../scripts/ideas.js) relative to this skill. It contains the two explicit provider, model and reasoning selections used on the development host. Compare all three fields with the live tuples. If an ID changed for the same requested model, adapt a private copy. If a requested model is unavailable, offer alternatives and wait for the creator. Do not silently use the origin model twice.
-3. Follow the host's workflows guide. Read the script as a string, with no Markdown fences. Validate that exact string with `bb workflows validate --script "$(cat "$SKILL_DIR/scripts/ideas.js")"` after setting SKILL_DIR to the resolved skill folder. If using a copy, validate and run the copy. Use inline **script** with the workflow tool because an installed skill may live outside the project. Do not assume it is a registered named workflow.
-4. Supply `args` as a JSON object with one `brief` string. Include verified offer, audience, platform, duration, speech and visual constraints, permitted assets, creator feedback and the desired action. Omit private data, unrelated client material, raw links, contact numbers and secrets. Never send the full project directory. The workflow only asks for written treatments. Workers retain host permissions, so check the scope first.
-5. Start once via `bb_workflow_run`, passing the validated script string and args. Show any returned preview directive exactly as required. Record the run ID privately. Verify with `bb workflows status RUN_ID`. If needed, redirect `bb workflows history RUN_ID --cursor 0 --limit 5` to a private file. Check resolved models, both individual call statuses and both nonempty results. A successful run can still have a missing branch. Report the missing branch, preserve the good one and agree a retry or fallback. Never duplicate a pending run.
-6. Compare the two treatments as director. Discard unsupported results, unsafe staging and weak claims. Explain any change to a worker's suggestion. Present both choices and the recommendation to the creator. End the turn for their decision. Continue discussion with them, using another worker round only within authorization.
+### Run and resume
 
-For editing, use separate section assignments where authorized, with entrance and exit frames, shot IDs, adjoining sound and a private destination per editor. Ask an independent reviewer to report time, failure, correction and test. The lead makes the final call. A prompt alone does not dispatch an agent.
+The director runs these commands. Keep shell details and work logs out of the creator’s conversation. Use a new **private** job directory per film under the current director. Keep one stable key per contributor. `start` and `revise` preview by default. Add `--send` only after reviewing the actual file, authority and intended recipient. These operations start provider work. Do not rerun a send to get the result.
+
+```sh
+CREW="$SKILL_DIR/scripts/crew.py"
+JOB="$BB_THREAD_STORAGE/film-a/crew"
+python3 "$CREW" catalog
+# Set PROVIDER, MODEL and EFFORT from the live catalog. Omit --effort when unsupported.
+python3 "$CREW" start "$JOB" astra --provider "$PROVIDER" --model "$MODEL" --effort "$EFFORT" --title "Pickup · Astra · Story" --prompt "$BRIEF"
+# After preview and authorization, actually send. Repeat for the other authors using their own verified selections and keys.
+python3 "$CREW" start "$JOB" astra --provider "$PROVIDER" --model "$MODEL" --effort "$EFFORT" --title "Pickup · Astra · Story" --prompt "$BRIEF" --send
+bb thread wait "$CHILD_ID" --timeout 5m
+python3 "$CREW" read "$JOB" astra
+python3 "$CREW" revise "$JOB" astra --prompt "$CORRECTION"
+# For an approved revision to Astra only
+python3 "$CREW" revise "$JOB" astra --prompt "$CORRECTION" --send
+```
+
+Use the actual child ID returned by each start. Dispatch independent assignments without waiting for the first idea. Await all outcomes, including blocked or failed turns. Verify the live provider, model, status and actual response. A timeout or an empty reply needs inspection. Read the full contribution in its child. Do not present an unreviewed draft as accepted work. For a request such as “keep Neon’s ending, change only the first line”, send `revise` **only to Neon**. Include the original idea ID, exact feedback, protected beats, scope of change and a test. Keep a short revision history. Check what changed and link the same thread again.
+
+To open the exact treatment after more revisions, find its distinctive title with `bb thread search "exact title" --json`. Match this project and child, use the result's `sourceSeq` and verify the message with `bb thread log "$CHILD_ID" --message "$SEQ"`. Mention it as `@thread:thr_…#msg=…`. Use the child mention alone if the precise message cannot be verified. Never guess the sequence or expose a raw provider log.
+
+The helper uses these bb operations. They are also a fallback when Python is unavailable.
+
+```sh
+bb thread spawn --project "$BB_PROJECT_ID" --environment "$BB_ENVIRONMENT_ID" --parent-self --visibility visible --title "$TITLE" --provider "$PROVIDER" --model "$MODEL" --prompt-file "$BRIEF" --json
+bb thread show "$CHILD_ID" --json
+bb thread output "$CHILD_ID" --json
+bb thread tell "$CHILD_ID" --message-file "$CORRECTION" --json
+```
+
+For an existing visible child, use `attach "$JOB" KEY --id "$CHILD_ID" --provider "$PROVIDER" --model "$MODEL"` with the same helper. Never create a replacement merely because the registry is absent. Check the newest messages, including feedback the creator entered directly inside that child. If `read` reports later feedback, inspect the log, reconcile it and use `read ... --latest` for the newer completed answer. Do not overwrite it with yesterday's instructions. If the child cannot be resumed, explain the issue and obtain a handoff decision.
+
+### Edit in the original threads
+
+When section editing is authorized, prefer **Astra 6.3 and Neon** today. Use `revise` for the matching existing contributors, or create a dedicated named child when none exists. Keep story authorship in the original thread even if another worker edits its approved material. Test future candidates on the same short, cleared shot, sound bridge and export constraints. Judge action timing, taste, continuity, sync, technical delivery and ability to implement a precise correction. A model number alone cannot decide. Keep a private note of what actually worked on this host.
+
+Read [directing the cut](direction.md#direct-the-cut) before dispatch. Provide each editor its own inputs, exclusive range, title-safe and audio rules, handles, matching boundary, expected artifact and writable directory. Require an actual playable render for an editing job when supported. Verify it locally before accepting it. A text plan is useful only as a plan. Return a failed section to the same child with precise notes. Never hand a creator a raw section as a recommended cut.
 
 ## Recovery
+
+Before a retry compare `bb thread list --project "$BB_PROJECT_ID" --environment "$BB_ENVIRONMENT_ID" --parent-thread "$BB_THREAD_ID" --include-hidden --json` with the private registry. Check `bb thread show`, `bb thread log` and any artifacts. If `sending.json` remains, preserve the receipt. Match the actual turn and child first. Attach the verified child in a fresh registry key if needed. Never treat an ambiguous failure as an invitation to resend. Only reissue a confirmed unsent assignment with authority. Keep the original thread and receipts available.
 
 Use the project's current checkpoint convention or a private `$BB_THREAD_STORAGE/RESUME.md` when available. Keep the location, last verified milestone, job IDs, outstanding decisions, safe next action and time. Read it and inspect actual files and job status before restarting. For a referenced conversation confirm scope and consult only the relevant decisions. Treat it as context. Avoid copying transcripts.
 

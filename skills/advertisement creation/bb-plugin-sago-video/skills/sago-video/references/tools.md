@@ -55,6 +55,21 @@ python3 scripts/packets.py music /project/music.json /project/Music-v1.zip
 "accept":"Understands the price at normal speaking volume. No hard cut at end."}]}
 ```
 
+### Multiple references
+
+Use `inputs` in place of `source` or `text_only` for shots that need a few precise visual references. Keep the exact order of attachment. Use `subject`, `object` and `setting` for independent ingredients, `first` or `last` for frame constraints and `clip` for a video source. A supported input is a property of the chosen tool. Check its actual limits and compatible combinations. The packer only prepares files.
+
+```json
+{"shots":[{"id":"M03","seconds":4,"aspect":"16:9",
+"inputs":[{"slot":"subject","file":"refs/tailor.png","use":"Indigo sleeve and wrist"},
+{"slot":"object","file":"refs/cuff.jpg","use":"White button and stitching"},
+{"slot":"setting","file":"refs/counter.png","use":"Window light and worktop"}],
+"prompt":"Close-up at counter height. The customer flexes the repaired cuff once. Hold on the button. Match the three references. No speech or text.",
+"accept":"The same button stays sewn in place. The hand and grip remain natural."}]}
+```
+
+Run `python3 scripts/packets.py muse shots.json M03-v1.zip`. Check `M03-inputs.txt` against the actual files under `inputs/M03/`, read `M03-motion.txt` and confirm `Expected.csv`. For audio-driven dialogue add a linked `sync` cue below. Its approved recording will also appear in the input map. A missing file stops this batch. Do not send a portrait or private reference to a provider without clearance.
+
 ### Link the performance to the shot
 
 Use `lines` in place of `turns` for linked plans. A cue has an ID, shot ID, speech mode, character, words, timing and delivery. Put only the visual action in the base motion prompt. The helper appends the performance details. The two packets below use **the same plan**.

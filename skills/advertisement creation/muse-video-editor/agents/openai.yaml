@@ -1,4 +1,4 @@
 interface:
   display_name: "SAGO Video Editor"
   short_description: "Direct, edit and verify ads from brief to delivery"
-  default_prompt: "Use $muse-video-editor to inspect my material. For a new story, bring me a choice first. Plan the shots and sound before requesting missing takes. Review returns before editing."
+  default_prompt: "Use $muse-video-editor. Research the brief, let me choose among the original ideas and send revisions to their authors. Plan footage and sound before generation. Check the edit before delivery."

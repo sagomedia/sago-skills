@@ -176,6 +176,41 @@ def voice(data, folder):
     return len(plan)
 
 
+def visual_inputs(item, key, folder, root, cues):
+    images = ('.jpeg', '.jpg', '.png', '.webp')
+    clips = ('.mp4', '.mov', '.mkv', '.webm')
+    if sum(k in item for k in ('source', 'text_only', 'inputs')) != 1:
+        raise ValueError(f'Choose one of source, inputs or text_only for {key}.')
+    if 'text_only' in item:
+        if item['text_only'] is not True:
+            raise ValueError('Text-only generation must be explicit.')
+        return
+    if 'source' in item:
+        src = local_file(root, item['source'], images + clips, key)
+        shutil.copyfile(src, folder / (key + src.suffix.lower()))
+        return
+    target = folder / 'inputs' / key
+    target.mkdir(parents=True)
+    notes = [f'{key} • Input map. Confirm these slots on the chosen tool before use.']
+    slots = set()
+    for n, spec in enumerate(rows(item, 'inputs'), 1):
+        slot = spec.get('slot')
+        if slot not in ('subject', 'object', 'setting', 'first', 'last', 'clip'):
+            raise ValueError(f'Unknown visual input slot for {key}.')
+        if slot in ('first', 'last', 'clip') and slot in slots:
+            raise ValueError(f'Duplicate {slot} for {key}.')
+        slots.add(slot)
+        use = string(spec.get('use'), 'reference purpose')
+        source = local_file(root, spec.get('file'), clips if slot == 'clip' else images, key)
+        dest = target / f'{n:02d}-{slot}{source.suffix.lower()}'
+        shutil.copyfile(source, dest)
+        notes.append(f'{slot} • {dest.relative_to(folder).as_posix()} • {use}')
+    for cue in cues:
+        if cue['mode'] == 'sync':
+            ext = Path(cue['audio']).suffix.lower()
+            notes.append(f"Driving audio • {key}-{cue['id']}{ext} • {cue['role']} • {cue['timing']}")
+    (folder / f'{key}-inputs.txt').write_text('\n'.join(notes) + '\n', encoding='utf8')
+
 def assets(data, folder, root, kind):
     video = kind == 'muse'
     items = rows(data, 'shots' if video else 'cues')
@@ -213,15 +248,10 @@ def assets(data, folder, root, kind):
                 aspect = string(item.get('aspect'), 'aspect')
                 if not re.fullmatch(r'[1-9][0-9]*:[1-9][0-9]*', aspect):
                     raise ValueError('Use an aspect like 16:9.')
-                if 'source' in item and 'text_only' in item:
-                    raise ValueError('Choose a reference or a text-only take.')
-                if item.get('text_only') is not True:
-                    source = local_file(root, item.get('source'),
-                                        ('.jpeg','.jpg','.png','.webp','.mp4','.mov','.mkv','.webm'), key)
-                    shutil.copyfile(source, folder / (key + source.suffix.lower()))
                 cues = [x for x in speech if x['shot'] == key]
                 native = any(x['mode'] == 'native' for x in cues)
                 prompt = motion_prompt(key, prompt, cues, folder, root)
+                visual_inputs(item, key, folder, root, cues)
             else:
                 placement = string(item.get('placement'), 'placement')
                 note = ('Leave the lyrics field empty.' if kind == 'music' else
@@ -246,8 +276,9 @@ def pack(kind, plan, target):
         count = voice(data, folder) if kind == 'voice' else assets(data, folder, plan.resolve().parent, kind)
         staged = Path(work) / 'packet.zip'
         with ZipFile(staged, 'w', compression=ZIP_DEFLATED) as z:
-            for p in sorted(folder.iterdir()):
-                z.write(p, p.name)
+            for p in sorted(folder.rglob('*')):
+                if p.is_file():
+                    z.write(p, p.relative_to(folder).as_posix())
         with ZipFile(staged) as z:
             if z.testzip() is not None:
                 raise ValueError('Archive readback failed.')

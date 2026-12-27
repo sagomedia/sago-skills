@@ -12,15 +12,15 @@ Get the commissioning person's goal, the viewer, their problem and the action to
 
 ## 2. Ideas
 
-In bb, check the available models across providers. Use [the two-worker procedure](bb-plugin-sago-video/skills/sago-video/references/bb.md#run-the-idea-session) for an authorized Neon and Opus round. Check the actual contributions. Other hosts use their available collaborators. When a named model is unavailable, agree a fallback first.
+[Research the specific audience and category](muse-video-editor/references/research.md). Show the creator a useful finding, ask the question it raises, then adapt the brief. In bb, check all available providers and models. Run [visible child threads](bb-plugin-sago-video/skills/sago-video/references/bb.md#run-the-idea-session) for the authorized authors, including Astra, Neon and Opus when available. Send the same starting material to each. Other hosts use their available collaborators. Agree any required fallback first.
 
-Present two genuinely different directions. Show the opening, visible proof, payoff, hardest shot and trade-off for each. Recommend one. **Stop for the creator's choice** unless they already chose or delegated this decision. A confirmed business fact leaves that choice open.
+Review each treatment before recommending it. Give a concise comparison of the original ideas with links to their authors. Never add an unsolicited director's story. Send a change only to its author in the same conversation. **Stop for the creator's choice** unless already settled or delegated.
 
 **Keep** the chosen opening, turn, evidence, ending, approved words and protected facts. Resume at the first unresolved step.
 
 ## 3. Production
 
-Write the script and [timed screenplay](muse-video-editor/references/production.md) with action, framing, cut points, exact dialogue or silence, sound, IDs and tests. Separate usable material, editorial work and missing assets. **Stop for approval** if there is an open decision. Then send only the necessary packets in dependency order. There is no fixed number of prompts.
+Write the script and [timed screenplay](muse-video-editor/references/production.md) with action, framing, cut points, exact dialogue or silence, sound, IDs and tests. Choose real footage, ingredients, frame guidance, synchronized performance or original inserts to suit each shot. Separate usable material, editorial work and missing assets. **Stop for approval** if there is an open decision. Then send only the necessary packets in dependency order. There is no fixed number of prompts.
 
 | Tool | What the editor supplies | What comes back |
 |---|---|---|
@@ -37,7 +37,7 @@ For a visible speaker, choose one master. Request native video with synchronized
 
 Watch and listen before cutting. Report timecoded decisions for each supplied file, save good takes, try a practical trim or repair and explain any remaining gap. Give the exact replacement prompt and reference for each necessary retake. **Stop for missing material or a creative choice.** Resume the authorized edit after the changed takes and joins pass.
 
-The lead agent edits the footage. Decide which shot belongs to each second, then set exact in and out frames against the actual performance. Give each authorized section editor a separate range and working folder. One lead owns the master. Review every return with its neighbours, give timecoded corrections and verify the fix.
+The lead agent edits the footage. Decide which shot belongs to each second, then set exact in and out frames against the actual performance. For authorized team editing, have the strongest available editors cut distinct sections, currently favoring Astra and Neon. Give each a separate range and working folder. Build around physical action, reaction and sound. Avoid website-style layouts unless requested. Inspect actual renders and reject weak sections before showing them. One lead owns the master. Review every return with its neighbours, give timecoded corrections and verify the fix.
 
 Check the delivered film on a large and small screen. Watch it muted, with the mix, and listen without picture. Verify facts, pronunciation, caption timing, joins, colour, levels, final decay and the contact action. Reopen the actual exports. See [picture, sound and delivery](muse-video-editor/references/finishing.md).
 

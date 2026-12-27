@@ -4,7 +4,7 @@ Open **SAGO Video** from the sidebar. Name the film, describe what the viewer sh
 
 The agent using [sago-video](skills/sago-video/SKILL.md) does the creative and editing work. The studio stores briefs, shares revisions with the CLI and prepares assignments. Clicking a stage never launches jobs or sends a message. A selected stage is not approval to generate, share or publish. No Adobe application is required.
 
-To use the skill directly, start a fresh bb chat with the brief and “Use the sago-video skill.” For a two-worker idea round add “I authorize one Gemini Neon and Claude Opus idea session. Bring me the two directions and wait for my choice.” The [agent procedure](skills/sago-video/references/bb.md#run-the-idea-session) covers model checks and missing workers. The director should show a timed screenplay and sound plan before requesting footage, then check returned takes and give exact retake prompts when needed.
+In a fresh bb conversation say “Use the sago-video skill” and give the brief. For a collaborative round add “Use Astra, Neon and Opus in visible child threads. Give them the same brief and let me choose from their ideas.” Open the original from the director's comparison. Ask for a change by author to continue in that thread. See [the crew procedure](skills/sago-video/references/bb.md#run-the-idea-session) for model discovery, the private registry, section editing and recovery.
 
 ## Install
 

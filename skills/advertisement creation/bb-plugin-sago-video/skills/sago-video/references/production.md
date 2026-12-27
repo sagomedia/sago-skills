@@ -28,6 +28,37 @@ Ask for a material creative decision if still open. Once the plan is agreed, sen
 
 If no supported tool can give the needed mouth performance, tell the creator. Propose a suitable input, a real recorded take or an agreed change of staging. Never substitute a silent moving portrait with speech over a closed mouth. Keep voice direction separate from **spoken text**. For TTS use the [AI Studio guide](voice.md). A voice generator makes audio. The performer or the synchronized video process supplies matching mouth movement.
 
+## Choose the production method shot by shot
+
+Check the actual generator, model, account and format before promising a method. A tool name in a previous job is a preference. Verify current input slots, file types, length, aspect, lip sync and audio support from the relevant product guidance or controls. Never assume a feature in Google Flow exists in Muse. Keep real product evidence, legible words, prices and factual screen recordings under editorial control.
+
+| What must stay consistent? | Starting method | Check before making more |
+|---|---|---|
+| A real result, interface or performance | Use the original take, shoot an insert or record the approved screen | Evidence is accurate, private data masked, action readable |
+| A character, product or location across angles | **Ingredients to video** with individually approved subject, object and setting references where supported | Distinctive features, proportions, clothing, hands, lighting and screen direction |
+| An approved composition | **Image to video** with the intended opening frame | Initial identity and framing survive motion |
+| A critical entrance, exit or match | **First and last frames** where supported, or two motivated shots with a real cut | No morphing, implausible anatomy or impossible travel |
+| A longer performance from an existing take | Extend the source clip if supported or cut to coverage | Speed, action phase, light, audio and body positions match across the seam |
+| A generic atmosphere or insert | Text-only generation where appropriate | Avoid accidental branding, invented results or unintended cast |
+| A person speaking | Native synchronized performance, verified audio-driven lips, or a real actor | The chosen master and mouth performance agree throughout |
+
+[Google Flow's video guide](https://support.google.com/flow/answer/16353334?hl=en) explains when to supply ingredients and frames. [Google's Veo prompting guide](https://cloud.google.com/blog/products/ai-machine-learning/ultimate-prompting-guide-for-veo-3-1) describes structuring camera, subject, action, context and sound. Verify support again on the selected tool. These are technique references, not requirements to switch services.
+
+### Build the ingredients before ordering motion
+
+Keep a small continuity sheet for the approved concept. Record each reference ID and exact file, permitted use, subject, distinctive details, wardrobe, prop orientation, location, light direction, eyeline, lens distance, scale and which shots use it. Prefer an uncluttered, well-lit subject or product with a clean edge. Use a separate environment reference. A board for humans is different from the isolated files required by a generator.
+
+1. Check the client's actual product, cast and location sources. If a needed source is missing, supply a precise capture request or a copy-ready still prompt, with angle, light, framing, exclusions and filename. Get approval before ordering dependent shots. Never invent a real product proof or substitute another person's likeness.
+2. Describe what each ingredient controls. Choose the opening frame or ending frame only when useful and supported together. If the tool accepts a single reference, propose an approved composed keyframe or split the action by coverage. Do not flatten incompatible inputs without telling the creator.
+3. Plan a master, a reaction, a detail of the proof and the entry or exit needed by the next editor. Order only coverage that will improve the cut. Keep geography, hand, light and movement consistent. Plan room tone and clean effects separately.
+4. Test the hardest continuity, lip or product moment first. Compare the return with the sheet. Lock the accepted frame and performance. If the test fails, change one cause and send only the affected IDs back with a clear test.
+
+Example ingredient prompt for an approved close-up
+
+> M03 · Use the tailor reference for the indigo sleeve and wrist. Use the shirt reference for the repaired cuff and white button. Match the counter reference's window light from camera left. The customer flexes the cuff once and releases. Tight locked camera at counter height. Start just before the wrist bends and hold through the relaxed finish. Leave half a second at either end. Keep the button sewn in place. No text or new dialogue. Reject any change in fingers, fabric or button position.
+
+In the ZIP pair each motion instruction with only the approved files and an input map. Specify which files fill reference, first frame, last frame or driving audio slots. Use [the packet examples](tools.md#multiple-references) for a supported multi-input shot.
+
 ## Muse Video 2
 
 One stable shot ID per source and prompt. Include a clean still, permitted reference frame or short source to edit, target format and length, a single action with its start, turn and end, lens distance, camera motion, eyeline, lighting, continuity, clean handles and rejection criteria. Specify which elements stay unchanged. Keep titles and exact totals with the editor. Use the actual selected tool's capabilities. A prompt alone cannot guarantee lip sync.

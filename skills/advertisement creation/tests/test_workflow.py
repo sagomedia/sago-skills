@@ -44,7 +44,7 @@ class Workflow(unittest.TestCase):
         for archive in ('SAGO-Video-Portable.zip','SAGO-Video-bb.zip'):
             with ZipFile(self.path / archive) as z:
                 self.assertIsNone(z.testzip())
-                self.assertEqual(any(x.endswith('/scripts/ideas.js') for x in z.namelist()),
+                self.assertEqual(any(x.endswith('/scripts/crew.py') for x in z.namelist()),
                                  archive == 'SAGO-Video-bb.zip')
                 self.assertEqual(sum(f.endswith('/SKILL.md') for f in z.namelist()), 1)
                 self.assertFalse(any(re.search(r'node_modules|__pycache__|\.(?:wav|mp4|zip)$', p) for p in z.namelist()))
@@ -170,6 +170,31 @@ class Workflow(unittest.TestCase):
         with ZipFile(self.packet('muse', dict(shots=[shot]))) as z:
             self.assertEqual(sorted(z.namelist()), ['Expected.csv','M03-motion.txt'])
             self.assertEqual(z.read('M03-motion.txt').decode(), shot['prompt'])
+
+    def test_mapped_ingredients_and_audio(self):
+        plan = self.linked_plan('sync')
+        shot = plan['shots'][0]
+        del shot['source']
+        shot['inputs'] = [dict(slot='subject',file='portrait.png',use='Tailor'),
+                          dict(slot='object',file='button.jpg',use='Blue button')]
+        plan['lines'][0]['audio'] = 'line.wav'
+        (self.path/'line.wav').write_bytes(b'clean recording')
+        self.assertFalse(self.packet('muse',plan,False).exists())
+        (self.path/'button.jpg').write_bytes(b'button')
+        for change in [dict(source='portrait.png'),dict(text_only=True),
+                       dict(inputs=[dict(slot='clip',file='portrait.png',use='wrong type')]),
+                       dict(inputs=[dict(slot='first',file='portrait.png',use='start')]*2),
+                       dict(inputs=[dict(slot='subject',file='../portrait.png',use='outside')])]:
+            self.assertFalse(self.packet('muse',dict(plan,shots=[dict(shot,**change)]),False).exists())
+        with ZipFile(self.packet('muse',plan)) as z:
+            guide=z.read('M02-inputs.txt').decode()
+            for name in ['inputs/M02/01-subject.png','inputs/M02/02-object.jpg','M02-V01.wav']:
+                self.assertIn(name,guide)
+                self.assertIn(name,z.namelist())
+            self.assertIn('Blue button',guide)
+            self.assertEqual(z.read('inputs/M02/02-object.jpg'),b'button')
+            self.assertNotIn(str(self.path),guide)
+            self.assertIn('தயார்',z.read('M02-motion.txt').decode())
 
     def test_effect_only(self):
         cue = dict(id='F01', seconds=2, prompt='One door bell.', placement='Door opens.', accept='Full decay.')
