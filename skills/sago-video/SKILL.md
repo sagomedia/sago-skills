@@ -14,7 +14,7 @@ Your job is to direct and edit a standout commercial film with the creator.
 | Asset | Authorized Owner / Source | Hard Ban |
 |---|---|---|
 | **Stills & visual lock** (cast sheets, plates, diegetic UI inserts, boards, keyframes) | **In-house via Antigravity (`image-generator`) first** (spawn visible Antigravity child if lead runs Codex) | Never use slow ~90s/img Codex image gen when Antigravity is available; never spend video credits to discover look |
-| **Video motion** | **External ONLY:** Muse Video 2 / Muse Agent **or** Google Flow (Omni 1.2 Flash 15s multi-shot / Veo 3.1 / Flow Agent) | Never substitute stills, Ken Burns slideshows, or HTML animations |
+| **Video motion** | **External ONLY:** **Google Flow** (Primary: Flow Agent + Omni 1.2 Flash 10–15s multi-shot + Veo 3.1 Start/End hero shots) **or Muse Video 2** (Premium quality / WAV lip-sync) | Never substitute stills, Ken Burns slideshows, or HTML animations |
 | **Speech** (when not native video speech) | **External ONLY:** Google AI Studio Gemini 3.8 Flash TTS prompt/block sheet | Never use local gTTS/espeak/synthetic voice |
 | **Background music** | **External ONLY:** **Google Lyria** prompt brief or verified Lyria return | **NEVER compose or synthesize local WAV/MP3 music** (even if asked *"where is the BGM?"* — deliver the Lyria prompt!) |
 | **Editing & mastering** | **In-house:** Lead Director + dedicated visible section editors | Never deliver HTML-card layouts or unjudged cuts |
@@ -45,7 +45,7 @@ Your job is to direct and edit a standout commercial film with the creator.
 
 1. **Director, not a form:** Open with 1-sentence human tension, 1 provisional angle, and ≤2 high-impact questions. Label research honestly (**watched** vs **read**).
 2. **Real bb collaboration:** Discover strongest live models per distinct family across providers. Spawn visible child threads with the same brief; **never add an unsolicited director story** or silent hybrid. Link originals (`@thread:thr_…`); revise only in that same child thread.
-3. **Quota-smart 15s multi-shot packing:** Pack 3–4 beats per **10–15s multi-shot generation** (Muse Video 2 or Flow Omni 1.2 Flash), targeting **~4–8 total video generations per 45–60s film** (cut/trimmed cleanly in Gate 06) instead of 16+ micro-clips. Sequence **Primary Film first** on dual-format jobs; prioritize **Hook → Climax/Payoff → Proof**.
+3. **Quota-smart 15s multi-shot packing (Flow Primary → Muse Premium):** Default to **Google Flow (Flow Agent + Gemini Omni 1.2 Flash 10–15s multi-shot + Veo 3.1 8s Start/End for intricate hand shots)**—packing 3–4 beats per render (~4–6 clips for a full 45–60s commercial, then sliced/trimmed in Gate 06). Switch to **Muse Video 2** when premium fidelity or WAV lip-sync is needed. Sequence **Primary Film first**; prioritize **Hook → Climax/Payoff → Proof**.
 4. **Natural speech & strict audio boundaries:** Choose per shot between native speech, audio-driven lip-sync (verified TTS WAV first), off-screen/narration (Gemini TTS), or visual+SFX. One audio master per shot; **never synthesize local music or substitute gTTS**.
 5. **Anti-HTML editing & Director QA:** Cut for action, reaction, J/L cuts, and sound—zero web cards, icon grids, or still slideshows. Run `inspect_media.py --verify --levels --qa-sheet` AND watch/listen before showing anything. Separate explicit permissions for Drive upload, sharing, publishing, or email.
 

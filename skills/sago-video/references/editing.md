@@ -9,7 +9,7 @@ Load this reference at **Gate 05 (Return Review)** and **Gate 06 (Editing, QA & 
 The "HTML website" look happens when an agent arranges boxes on a canvas and eases them in. **Commercial editing is cut thinking—meaning lives in the joins between moving shots and sound.**
 
 ### Always Do
-1. **Slice & sculpt 10–15s multi-shot blocks:** Treat each returned 10–15s Muse/Omni video as raw multi-angle coverage. Find the exact cleanest action frames, cut *out* any 2–4 frame transition mush or middle-collapse softening, re-order beats if needed, and time every hard cut to real performance and sound—never dump raw unedited 15s blocks straight onto the timeline.
+1. **Slice, normalize & sculpt 10–15s multi-shot blocks:** Treat each returned 10–15s Omni/Muse clip as raw multi-angle coverage. Normalize mixed returns (e.g., 720p Omni + 1080p Veo) onto one consistent delivery canvas (Lanczos scale, matching fps/Rec.709), trim out any brief mid-stroke hand glitches or garbled paper text (cover with verified diegetic inserts), strip unintended clip audio when replacing with Gemini TTS + Lyria, and time every hard cut to real performance and sound.
 2. **Cut sound first:** Lay verified dialogue/VO, continuous room tone, and Lyria music phrase structure first, then cut picture to performance and phrase boundaries—never a 2-second metronome.
 3. **Cut on action & pair with reaction:** Start movement in shot A, finish in shot B. Follow every key line or reveal with a human reaction shot.
 4. **Use J-cuts and L-cuts on dialogue:** Lead incoming audio or trail outgoing audio by 6–15 frames across cuts.
