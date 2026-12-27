@@ -73,27 +73,28 @@ A curated, battle-tested suite of agentic skills and automation CLI drivers for 
 
 ---
 
-### 5. `sago-video` (Ad Director & 15s Multi-Shot Dual-Engine AI Video Production)
+### 5. `sago-video` (Assistant-First Hybrid AI Film Studio — Flow, Muse & NLE Handoff)
 - **Path:** `skills/sago-video/`
 - **Capabilities:**
-  - **Hard Asset-Ownership Contract + 6 evidence-driven gates** (`01 Discover → 02 Pitch → 03 Screenplay → 04 Visual Lock → 05 Production → 06 Edit & QA`) enforced via `scripts/gate.py` (brand verification, SHA-256 screenplay approval-drift lock, mandatory 2-model dialogue table-read, Lyria-only music provenance, per-variant `--variant` & `assemble-partial` quota recovery).
-  - **Ad-director conversation & visible bb collaboration:** Live niche research (tagged `watched` vs `read`), visible cross-provider ideation (Astra, Neon, Opus, etc.) with convergence pushback, mandatory Writers' Room dialect table-read, and creator `review_language` summaries in chat.
-  - **Antigravity-fast in-house visual lock (0 video credits):** Routes Gate 04 image generation to Antigravity (`image-generator` / Nano Banana — ~10–20s/img vs ~90s on Codex) across budgeted passes (4A Look + sample diegetic `"For illustration only"` UI insert → 4B max-1-roll blocking grid → 4C mode-specific anchors).
-  - **15s multi-shot packing across Muse Video 2 & Google Flow:** Packs 3–4 beats per 10–15s clip (**Muse Video 2** or **Google Flow Gemini Omni 1.2 Flash** up to 15s / **Veo 3.1** 4–8s hero & Start/End frames / **Flow Agent** pinned instructions) into **one canonical bundle** (`packets.py bundle --replace`) ordered by critical-path priority (**Hook → Climax → Proof**) so 45–60s films finish in ~4–8 generations instead of hitting quota walls.
-  - **External-only speech & Lyria music + anti-HTML editing QA:** Google AI Studio Gemini 3.8 Flash TTS, **Google Lyria ONLY** for BGM (never local synthesis), multi-shot slicing & sound-first editing, visible section editors, and 7-point Director QA with a 5-frame HTML Freeze Test (`inspect_media.py --qa-sheet`).
+  - **Honest Human-vs-AI Ownership Contract + 6 lean gates (`scripts/gate.py` v4):** AI handles creative exploration, lateral-reference deconstruction, blind cold-viewer testing, Antigravity visual lock, 15s Flow/Muse production bundles, and multimodal NLE assembly; the human creator owns taste anchoring, 3-person cold-viewer checks, and the final 15–20 minute NLE cut.
+  - **Borrowed-Spine Lateral Reference Engine (Gate 01–02):** Replaces same-category competitor blog reading (mode collapse) with an outside-category watched/creator reference spine (`kind: "watched-lateral"` / `"creator-ref"`) + **One Problem / One Business** focus + visible cross-provider pitching in bb.
+  - **Blind Cold-Viewer Comprehension Gate + Tension & Silence Curve (Gate 03):** Strips director notes and sends only the literal Screen Layer to an unbriefed thread (`seconds_to_comprehension <= 15s`, visible `Action → Mechanism → Outcome` causal bridge, phonetic brand pronunciation check, explicit silence drops before payoffs).
+  - **Antigravity-fast Visual Lock + 15s Multi-Shot Bundles (Gate 04–05):** Routes stills to Antigravity (~10–20s/img), packs 10–15s multi-shot blocks (**Google Flow Flow Agent + Gemini Omni 1.2 Flash** primary + **Veo 3.1** 4–8s hero shots + **Muse Video 2** premium upgrade), Google AI Studio TTS, and **Google Lyria ONLY** into one canonical ZIP (`packets.py bundle --replace`). Hard-bans both local synthesized music AND NumPy/FFmpeg synthetic foley.
+  - **Mode A Editable NLE Handoff (Default, `scripts/nle_handoff.py`) vs. Restricted Mode B (`autonomous-draft`):** Multimodal video+audio shot-logging preserves real native clip foley (never blind `-an` stripping), slices padded sub-clips with `±0.5s` handles, packages separate Voice & un-ducked Lyria stems, and outputs **FCPXML 1.9 (`Timeline.fcpxml`)** (DaVinci Resolve / CapCut / Premiere / Final Cut Pro) + a 1-page **`CUT-SHEET.md`**. Restricted Mode B hard-blocks blind text-only editors (Codex) and PIL/OpenCV fake proof UI, requiring a separate unbriefed multimodal MP4 watch.
 - **CLI Tools:**
   ```bash
-  # Track and enforce v3 gates (per-variant, partial assembly, hash lock, Lyria provenance)
+  # Track and enforce v4 gates (lateral spine, blind stranger test, anti-synth music & foley, Mode A/B)
   python3 skills/sago-video/scripts/gate.py init production.json --title "Campaign" --review-lang ta
-  python3 skills/sago-video/scripts/gate.py hash screenplay.md
-  python3 skills/sago-video/scripts/gate.py check production.json assemble-partial --variant whatsapp_ta
+  python3 skills/sago-video/scripts/gate.py check production.json deliver --variant whatsapp_ta
 
-  # Package ONE canonical bundle (Muse + Flow + Voice + Lyria + Queue.json) and archive old ZIPs
+  # Package ONE canonical bundle (Flow + Muse + Voice + Lyria + Queue.json)
   python3 skills/sago-video/scripts/packets.py bundle plan.json Production-Kit.zip --replace
 
-  # Verify variant returns (.mp4, .wav, native .mp3 Lyria) and generate 5-frame HTML Freeze Test QA sheet
-  python3 skills/sago-video/scripts/inspect_media.py ./returns --verify --match Expected.csv --variant whatsapp_ta
-  python3 skills/sago-video/scripts/inspect_media.py ./cut.mp4 --qa-sheet ./qa.png
+  # Build an editable NLE handoff (Timeline.fcpxml + padded sub-clips with native audio + CUT-SHEET.md)
+  python3 skills/sago-video/scripts/nle_handoff.py ShotLog.json NLE-Handoff/ --replace
+
+  # Verify returns (.mp4, .wav, native .mp3 Lyria) and generate 5-frame HTML Freeze Test QA sheet
+  python3 skills/sago-video/scripts/inspect_media.py ./returns --verify --match Expected.csv
   ```
 
 ---

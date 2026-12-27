@@ -1,96 +1,84 @@
-# Ad Director Craft, Dialogue Table-Read & Multi-Shot Filmmaking
+# Ad Director Craft, Lateral-Reference Psychology & Cold-Viewer Clarity
 
-Load this reference at **Gate 01 (Discover)**, **Gate 02 (Pitch)**, and **Gates 03–04 (Screenplay & Visual Lock)**.
+Load this reference at **Gate 01 (Discover & Spine)**, **Gate 02 (Pitch)**, and **Gates 03–04 (Screenplay & Visual Lock)**.
 
 ---
 
 ## 1. Talk Like an Ad Director & Verify Brand Truth (Gate 01)
 
-Never open with an intake form. Infer what is visible from the brief and links, then open with three beats:
-1. **Human problem in one sentence:** Who hesitates, and why?
-2. **A provisional creative angle you can defend.**
-3. **1–2 sharp questions** whose answers actually change the film.
+Never open with an intake form. Infer what is visible from links/files, then open with three beats:
+1. **Human tension in one sentence:** Who hesitates, and why?
+2. **A provisional angle you can defend.**
+3. **1–2 high-impact questions** — always including a **Taste Anchor** question (*"Is there one unexpected outside-category clip, comedy beat, movie scene, or reel whose rhythm you want to steal?"*).
 
 **Brand Identity Verification Hierarchy (prevent stale-palette errors):**
 1. Creator-uploaded current logo / brand kit (**highest authority**).
-2. Official active brand page / LinkedIn / primary website header.
-3. Historical promo videos or demo projects (**lowest authority** — never treat an old video's colors as current brand identity without confirming with the creator!).
-If two brand sources conflict (e.g., spelling or logo colors), flag the conflict explicitly before Gate 02.
+2. Active primary brand profile / LinkedIn / live site header.
+3. Old promo videos (**lowest authority** — never treat an old video's colors or spelling as current brand truth without asking).
 
-**Creator Review Language & Dual-Format Sequencing:**
-- Confirm or match the creator's preferred **review language** (e.g., concise Tamil/Tanglish story beats in chat even if an English LinkedIn cut is also planned).
-- When the creator wants **multiple formats/languages** (e.g., WhatsApp 9:16 Tamil + LinkedIn 16:9 English), warn honestly about generator quota multiplication and default to **Primary Film first (end-to-end) → Secondary Variant second** (or shared multi-shot coverage) so quota delivers **1 finished film** instead of stalling at 40% of two.
+**Creator Review Language & Primary-First Sequencing:**
+- Confirm and match the creator's preferred **review language** in chat (e.g., concise Tamil/Tanglish story beats even if an English variant is also planned).
+- For multi-format/multi-language requests (e.g., WhatsApp 9:16 Tamil + LinkedIn 16:9 English), warn honestly about quota doubling and default to **Primary Film first (end-to-end) → Secondary Variant second**.
 
 ---
 
-## 2. Live Niche Research Protocol
+## 2. The "Borrowed Spine" Lateral-Reference Engine (Beat AI Mode Collapse)
 
-Research 6–10 real ads in the **same niche, region, language, and channel** before dispatching pitches. Log per ad: `0–3s hook`, `structure`, `proof device`, `sound & register`, `end hold`.
-- Label every source honestly: **watched** (actually viewed) vs **read** (article/case study). Never leak client secrets into search queries.
-- **Channel defaults:**
-  - *Tamil local TV / WhatsApp:* Colloquial local dialect, authentic everyday people, sharp sound hook, offer & contact held ≥3s. *Cliché:* slow-motion stock family laughing.
-  - *Reels / Shorts:* Face or physical motion in second 1, legible muted with synced captions, native 9:16. *Cliché:* "Wait for it…" + mismatched trending audio.
-  - *B2B / Software:* Real painful workflow → crisp click/proof moment → concrete outcome. *Cliché:* floating 3D device mockups, icon grids, stock handshakes.
-- Deliver only: **2 patterns to borrow**, **1 cliché to skip**, and **1 ownable gap** with source links. Pass the identical digest to every Gate 02 pitch author.
+Researching same-category software/SMB ad articles (`"read"` summaries) drives AI straight into RLHF typicality bias — the safe, forgettable average of the category (warm acoustic guitar wallpaper + feature montage).
+
+**Why an unexpected outside-category reference works psychologically:**
+1. Pulls the model out of generic category averaging into a well-learned orthogonal grammar (e.g., *Vadivelu comedy pause-and-punch*, *heist snap-cut*, *magic reveal*, *street tea-stall banter*).
+2. Hits **MAYA ("Most Advanced Yet Acceptable")**: breaks viewer expectation moderately and resolves cleanly.
+3. **Improves comprehension and soul together:** Viewers already know how to read a comedy beat or heist reveal — so the borrowed rhythm tells them *where the setup is, when the pause lands, and where to look for the payoff*.
+
+### Gate 01 Lateral Spine Protocol
+1. **Creator Taste Anchor first:** Ask the creator for 1 unexpected non-category reference, OR propose **3 radically non-category video spines** (actually watched or well-known physical/film grammars — never blog summaries of competitors).
+2. **Deconstruct into a `SpineCard` (mechanics, never surface mimicry):**
+   - **3 borrowed beats:** Exact hook timing (`0–3s`), tension build, turn/reversal beat, and payoff.
+   - **Information-gap timing:** When does the viewer know the secret vs. the character? (Dramatic irony beats a 43-second riddle.)
+   - **Sound & silence mechanics:** Where is music **OFF** (cold open), where does a ≥0.25s dead-air pause sit, and what physical contact sound cues the drop?
+   - **Safe cliché explicitly killed:** Name the obvious stock-ad version this spine refuses to make.
+3. **Label all sources honestly** (`watched-lateral`, `creator-ref`, `watched`, `read`). Never pass text-read SaaS articles as visual observation.
 
 ---
 
 ## 3. Judging Competing Treatments (Gate 02)
 
-Score every original pitch on five kill tests (a failed test sends the pitch back to its author):
-- **Hook:** Stops a thumb muted at frame 1, or pulls TV eyes off a phone in 3s?
-- **Human tension:** Clear "who wants what, and what's in the way" in one sentence?
-- **Visual proof (Competitor Swap Test):** Put a rival's logo on it—if the ad still works unchanged, it fails.
-- **AI shootability:** Keep critical-path hard shots (close-up fingers manipulating tiny objects, legible moving text, >2 people touching) to ≤2 per film; otherwise simplify or use diegetic inserts.
-- **Cultural authenticity:** Would a local viewer from that town wince at dialect, wardrobe, home/shop interior, or natural skin tone?
+### One Problem, One Business Default (<60s)
+Viewers hold ~4 cognitive chunks at once. Packing 3 unrelated businesses, 6 strangers, and 3 numbers into 45 seconds turns a brand film into an unintelligible portfolio reel.
+- **Default:** **1 protagonist + 1 business + 1 unmistakable pain → transformation.** (Optional 2-second visual echoes only AFTER the core mechanism is already crystal clear.)
+- **Override:** Only split into an anthology if the creator explicitly asks for multiple verticals AND each beat visibly repeats the same obvious product action.
 
-**Diversity check:** If competing models converge on the same central prop/hook, send the secondary duplicate(s) back *in place* for a genuinely distinct concept before presenting. Never add an unsolicited director story or silent hybrid.
+### Five Kill Tests (Any Failure Sends the Pitch Back In Place)
+1. **3-Second Frame Lock:** A face, stakes, or clear question by second 3 — stops a muted thumb on frame 1.
+2. **≤15-Second Clarity Lock:** By `00:15` (or 35% runtime), a cold stranger knows what is broken and what the product is doing.
+3. **Visible Causal Bridge (Competitor Swap Test):** Does the product visibly *do* the transformation on screen (`Action → Mechanism → Outcome`), not teleport from paper to a phone?
+4. **AI Shootability:** ≤2 hard physical/text shots on the critical path; complex UI uses clean cutaways or real captures.
+5. **Cultural Authenticity:** Native dialect, wardrobe, natural South Indian skin tone, lived-in shop/home textures.
 
----
-
-## 4. Human Dialogue Test (Gate 03 Table-Read)
-
-Before showing any dialogue screenplay to the creator, run the **2-model Writers' Room Table-Read** ([bb.md](bb.md#3-gate-03--mandatory-writers-room-table-read)) against four tests:
-1. **No-camera test:** Would a real person say this line if no camera were in the room?
-2. **No demo-speak:** Does the listener *already know* what the speaker is explaining? (Coworkers never explain their own software to each other.)
-3. **Picture-first test:** Can the visual carry the number/fact silently so dialogue only carries human intent?
-4. **Local dialect test:** Does the Tamil/Tanglish/Indian English sound overheard in that town, not translated from English marketing copy?
-
-| Robotic Demo-Speak (Kill) | Human Dialogue (Keep) |
-|---|---|
-| *"That comes to eight hundred and fifty rupees."* | *"Does that include the visit?"* |
-| *"SAGO has organised all 46 service calls by area."* | *"பி டீம் இப்ப எங்க இருக்காங்க?"* |
-
-**Explicit Soundtrack Declaration:** Every screenplay presented for approval MUST state the soundtrack decision in one visible line (e.g., *"Music: Google Lyria instrumental planned"* or *"Music: Intentionally score-free — SFX & room tone only"*) so it is never silently omitted.
+**Diversity check:** If competing models converge on the same prop/hook, send the weaker duplicate back *in place* before presenting. Never add an unsolicited director story or silent hybrid.
 
 ---
 
-## 5. High-Craft AI Filmmaking & 15s Multi-Shot Craft (Gates 03–04)
+## 4. Cold-Viewer Clarity, Dialogue & Tension Curve (Gate 03)
 
-### Visual Bible (1 page, locked before stills)
-- **Format & lenses:** Aspect (`16:9`/`9:16`) + fixed focal vocabulary (`24/35mm` wide, `50mm` human eye, `85mm` intimate reaction).
-- **Motivated light & palette:** Real practical light source (window, tube light, desk lamp), consistent key direction, 3 world colors + restrained brand accent, natural skin pores/grain, zero glossy plastic filter.
+Models that read your director notes fall for **curse-of-knowledge blindness**: they praise clever metaphors that leave a cold viewer baffled for 43 seconds. Anti-demo-speak rules can also over-correct into vagueness if every carrier of meaning is stripped away.
 
-### Identity, World & Diegetic Proof Inserts
-- **One actor per sheet, always:** Never put two actors in one reference sheet (causes face/age blending). Build 3-panel turnaround sheets **only for 1–2 recurring hero leads**; use single clean plates (`ing_char_*`) for brief supporting faces.
-- **Diegetic Product / UI Inserts (solve the raw-screenshot clash):** Raw website screenshots often look pasted-on next to warm live-action footage. Decide at Gate 03 whether proof shots use:
-  - *(a) Real screen recording* (for clean SaaS demos), OR
-  - *(b) Diegetic Cinematic Inserts* — restyled to match the scene's wood/hand/lighting with **exact verified numbers/facts** and a subtle corner `"For illustration only"` label, validated with **1 sample insert in Pass 4A** before generating the rest.
-- **Re-anchor to masters:** Never feed a flawed generated video frame back as a reference.
+### Mandatory Gate 03 Screenplay Checks
+1. **Two-Layer Separation (Screen Layer vs. Intent Layer):** Write the screenplay so every shot lists *literally what is seen and heard* separately from *what you hope it means*. Send ONLY the Screen Layer to an **unbriefed Blind Cold-Viewer thread** ([bb.md](bb.md#3-gate-03--blind-cold-viewer-script-test--dialect-check)).
+2. **One Clear Line Allowed:** Ban coworkers explaining familiar tools to each other ("demo-speak"), **but allow ONE unmistakable spoken or on-screen line** by the halfway mark that names the benefit cleanly. Clarity beats cleverness.
+3. **Visible Causal Bridge:** Never cut straight from a handwritten list to an unexplained finished screen. Show the physical trigger (*snap photo → tap Send → estimate appears*).
+4. **Phonetic Brand Pronunciation Check:** Spell and test how TTS will actually pronounce the brand in the target language (e.g., never let Tamil TTS read `SAGO` as `"சகோ"` / "bro"!).
+5. **No Fake-Ad Disclaimer on Hero Proof:** Never stamp `"For illustration only"` across hero product shots — it repeatedly signals to the viewer that the ad is fake. Use honest real captures or clean graphic cutaways.
+6. **Mandatory Tension & Silence Curve + Explicit Soundtrack Choice:**
+   - State soundtrack choice visibly (*"Music: Google Lyria"* or *"Score-free"*).
+   - Plot exact **silence windows** (e.g., *00:00–00:08 cold open zero music → 0.25s silence → Lyria drops ON physical pen click → music pulls OUT before closing callback*). **A flat wall-to-wall music bar fails Gate 03 automatically.**
 
-### Motivated Camera & 15s Multi-Shot Directing
-Specify **one physical verb + one motivated camera move** per shot beat (`Push-in` = realization; `Locked-off static` = comedy/stillness; `Subtle handheld` = urgency; `Low angle` = stature; `Overhead` = craft ritual; `Rack focus` = attention shift; `Slow track` = space/time). Never chain *"and then"* inside one beat.
+---
 
-**Multi-Shot Packing Discipline (10–15s clips on Muse Video 2 or Flow Omni 1.2 Flash):**
-- Pack **3–4 related beats of ONE location/scene** into a single **10–15s timecoded prompt** (`0–4s: ... 4–9s: Hard cut to ... 9–15s: Cut to ...`), giving complex physical beats **4–5 seconds** each so the editor gets rich coverage to trim cleanly in Gate 06.
-- **Repeat anchor tokens in EVERY timestamp block** (`@Image1` / `@char` + immutable hair/wardrobe string) — never assume the model remembers block 1 during block 3.
-- **Guardrails:** Keep **max 1 speaker per 15s clip** (avoid multi-speaker ping-pong lip swaps); avoid complex fast action in the 7–10s "middle collapse" zone; keep intricate 2-person handoffs or macro product physics on dedicated 4–8s hero takes.
+## 5. High-Craft Visual Lock & 15s Multi-Shot Directing (Gates 03–04)
 
-### Directed vs. AI Slop Quick Check
-
-| AI Slop (Reject) | Directed Commercial (Target) |
-|---|---|
-| Centered subject staring at lens, plastic skin | Off-axis eyeline, asymmetric framing, real texture & DoF |
-| Light from nowhere, floating drift camera | Visible motivated light source, locked or purposeful move |
-| Stock smiling family, demo-speak dialogue | Believable human contrast, overheard local speech |
-| Raw pasted web cards over warm film | Diegetic lit phone/paper proof or clean native screen demo |
+- **Visual Bible (1 page):** Aspect (`16:9`/`9:16`), focal vocabulary (`24/35/50/85mm`), motivated practical light (window, tube light, lamp), 3 world colors + restrained brand accent, natural pores/grain, zero plastic sheen.
+- **One actor per identity sheet:** Build 3-panel sheets only for 1–2 hero leads; use single clean plates (`ing_char_*`) for brief faces. Never put 2 actors on one reference plate.
+- **Motivated motion (`subject + one physical verb + one camera move`):** Never chain *"and then"* inside one beat. Keep prompt metadata (like `"50mm"` lens tags) cleanly separated from physical paper/prop descriptions so generators don't print `"50MM REPORT"` onto documents!
+- **15s Multi-Shot Packing (Flow Omni 1.2 Flash & Muse Video 2):** Pack 3–4 related beats of one scene (`0–5s / 5–10s / 10–15s`), repeat `@` anchors + exact wardrobe in EVERY timestamp block, max **1 speaker per 15s clip**, avoid intricate finger physics in the 7–10s middle zone (put hero hand/prop interactions on dedicated 4–8s Veo 3.1 Start/End takes).

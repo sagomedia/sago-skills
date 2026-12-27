@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Evidence-driven gate checker (v3) for sago-video production.json records.
+"""Evidence-driven gate checker (v4 — Assistant-First Hybrid Studio) for sago-video.
 
 Enforces:
-- Verified brand identity (never stale old-video palette)
-- Hash-locked approved screenplay + mandatory dialogue table-read
-- Hard Lyria-only music policy (blocks local BGM synthesis)
-- Validated visual lock, execution mode, and real media files (never .md as footage)
+- Verified current brand identity (never stale old-video palette)
+- Borrowed-Spine lateral reference (blocks same-category text-article mode collapse)
+- Hash-locked approved screenplay + Blind Cold-Viewer Script Test (<=15s clarity lock)
+- Explicit soundtrack & tension/silence curve (bans flat wall-to-wall score)
+- Hard anti-synth audio ban on BOTH music (Lyria-only) AND foley/SFX (no NumPy beeps)
+- Mode A default (`nle-handoff`: multimodal ShotLog + FCPXML + sub-clips + Cut Sheet)
+- Restricted Mode B (`autonomous-draft`: bans blind text-only editors, bans PIL/OpenCV
+  fake proof UI, requires separate unbriefed multimodal MP4 cold-viewer pass)
 - Per-variant (--variant) and partial-return (assemble-partial) readiness
 """
 from __future__ import annotations
@@ -15,18 +19,19 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import xml.etree.ElementTree as ET
 
 VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".m4v", ".avi"}
 AUDIO_EXTS = {".wav", ".mp3", ".m4a", ".flac", ".aac", ".ogg", ".opus"}
 MEDIA_EXTS = VIDEO_EXTS | AUDIO_EXTS
 
 GATES = [
-    ("01-discover", "Discuss brief, verify current brand assets, research niche ads, and freeze brief."),
-    ("02-pitch", "Spawn visible cross-provider idea threads, check diversity, and wait for creator selection."),
-    ("03-screenplay", "Write screenplay + soundtrack decision, run 2-model dialogue table-read, hash-lock, and stop for approval."),
-    ("04-visual-lock", "Run fast Antigravity visual passes (4A Look -> 4B Blocking -> 4C Anchors) and confirm execution mode & engine."),
-    ("05-production", "Ship one canonical bundle (packets.py bundle --replace), inspect returns, record deviations, and accept required variant media."),
-    ("06-edit-qa", "Slice multi-shot blocks, cut sound-first, pass 7-point Director QA + 5-frame HTML Freeze Test, and deliver."),
+    ("01-discover", "Clarify human tension, verify current brand assets, log a watched/creator lateral reference spine, and freeze brief."),
+    ("02-pitch", "Spawn visible cross-provider idea threads using the Borrowed Spine + One-Problem rule, check diversity, and wait for creator choice."),
+    ("03-screenplay", "Write screenplay with <=15s clarity lock, causal bridge, silence curve, soundtrack policy, and pass the Blind Cold-Viewer Script Test."),
+    ("04-visual-lock", "Run fast Antigravity visual passes (4A Look -> 4B Blocking -> 4C Anchors) and confirm engine & Gate 06 mode (nle-handoff default)."),
+    ("05-production", "Ship one canonical bundle (packets.py bundle --replace), watch returns with a multimodal eyes-and-ears model, and write ShotLog.json."),
+    ("06-handoff-qa", "Mode A (default): run nle_handoff.py -> deliver FCPXML + padded sub-clips + stems + Cut Sheet. Mode B (opt-in): multimodal cut + blind MP4 watch."),
 ]
 
 
@@ -38,19 +43,20 @@ def file_sha256(path: Path) -> str:
     return h.hexdigest()
 
 
-def starter(title: str, mode: str, review_lang: str) -> dict:
+def starter(title: str, mode: str, review_lang: str, edit_mode: str = "nle-handoff") -> dict:
     return {
-        "schema_version": 3,
+        "schema_version": 4,
         "title": title,
         "mode": mode,  # "full" | "edit-only" | "solo-locked"
         "review_language": review_lang,
+        "director_thread": "",
         "brand": {
             "source": "verified-site" if mode == "edit-only" else "pending",  # "creator-upload" | "verified-site" | "pending"
             "asset": "",
             "conflicts_resolved": mode == "edit-only",
         },
-        "brief": {"version": 1, "resolved": mode == "edit-only", "summary": ""},
-        "research": [],  # [{"source": "...", "kind": "watched|read", "note": "..."}]
+        "brief": {"version": 1, "resolved": mode == "edit-only", "target_seconds": 40, "summary": ""},
+        "research": [],  # [{"source": "...", "kind": "watched-lateral|creator-ref|watched|read", "note": "..."}]
         "ideas": [],     # [{"id": "neon", "provider": "...", "model": "...", "thread": "thr_...", "version": 1}]
         "selected_idea": None,  # "<thread>@<version>"
         "screenplay": {
@@ -58,17 +64,27 @@ def starter(title: str, mode: str, review_lang: str) -> dict:
             "file": "",
             "sha256": "",
             "dialogue_led": True,
-            "table_read_reviewers": [],  # ["thr_...", "thr_..."]
-            "approval": None,            # {"version": 1, "sha256": "...", "note": "..."}
+            "table_read_reviewers": [],
+            "cold_viewer_test": {
+                "passed": False,
+                "evaluator_thread": "",
+                "seconds_to_comprehension": None,
+                "inferred_product": "",
+            },
+            "approval": None,  # {"version": 1, "sha256": "...", "note": "..."}
         },
         "audio": {
-            "voice": {"provider": "google-ai-studio-tts", "required": True},
+            "voice": {"provider": "google-ai-studio-tts", "required": True, "brand_phonetic_checked": False},
             "music": {
-                "provider": "google-lyria",   # "google-lyria" | "none"
+                "provider": "google-lyria",  # "google-lyria" | "none"
                 "required": True,
                 "local_synthesis": False,
             },
-            "sfx": {"required": False},
+            "sfx": {
+                "required": False,
+                "local_synthesis": False,
+            },
+            "silence_beats": [],  # e.g. ["00:00-00:08 cold open zero music", "00:07.5 0.25s silence before pen click"]
         },
         "visuals": {
             "version": 0,
@@ -81,12 +97,31 @@ def starter(title: str, mode: str, review_lang: str) -> dict:
             "engine": None,             # "muse" | "flow" | "hybrid" | "supplied"
             "pilot_id": "",
         },
-        "variants": {},         # {"whatsapp_ta": {"aspect": "9:16", "required_shots": [...], "master": {"version": 0, "file": ""}, "sections": {}}}
-        "required_shots": [],   # optional flat fallback if variants{} is empty
-        "accepted_returns": {}, # {"B01": {"file": "...", "kind": "video|voice|music|audio", "status": "accepted|accepted-deviation|retake|quota-blocked|pending", "source": "google-lyria", "deviation_note": ""}}
+        "edit": {
+            "mode": edit_mode,          # "nle-handoff" (default) | "autonomous-draft"
+            "multimodal_logged": False,
+            "shot_log_file": "",
+            "editor_multimodal": False, # required True for autonomous-draft
+            "code_drawn_ui": False,     # MUST remain False (bans PIL/OpenCV fake proof graphics)
+        },
+        "nle_handoff": {
+            "fcpxml_file": "",
+            "cut_sheet_file": "",
+            "subclips": [],
+        },
+        "variants": {},         # {"whatsapp_ta": {"aspect": "9:16", "required_shots": [...], "master": {...}, "sections": {}, "nle_handoff": {...}}}
+        "required_shots": [],   # flat fallback if variants{} is empty
+        "accepted_returns": {}, # {"B01": {"file": "...", "kind": "video|voice|music|sfx|audio", "status": "accepted|accepted-deviation|...", "source": "..."}}
         "sections": {},         # flat fallback if variants{} is empty
         "master": {"version": 0, "file": ""},
         "director_reviews": {}, # {"master": {"version": 1, "verdict": "pass", "html_freeze_pass": true, "watched_and_listened": true}}
+        "cold_viewer_review": { # Required for Mode B autonomous-draft delivery
+            "passed": False,
+            "evaluator_thread": "",
+            "master_sha256": "",
+            "seconds_to_comprehension": None,
+            "brand_heard": "",
+        },
     }
 
 
@@ -119,6 +154,14 @@ def active_engine(data: dict) -> str | None:
     return ex.get("engine") or data.get("engine")
 
 
+def max_comprehension_seconds(data: dict) -> float:
+    brief = data.get("brief") or {}
+    target = brief.get("target_seconds")
+    if isinstance(target, (int, float)) and target > 0:
+        return max(8.0, min(15.0, round(float(target) * 0.35, 2)))
+    return 15.0
+
+
 def check_audio_policy(data: dict) -> list[str]:
     errs = []
     audio = data.get("audio")
@@ -132,10 +175,13 @@ def check_audio_policy(data: dict) -> list[str]:
         errs.append(f"Invalid audio.music.provider {prov!r}. Must be 'google-lyria' or 'none'.")
     if music.get("required") and prov == "none":
         errs.append("Contradiction: audio.music.required is true while provider is 'none'.")
+    sfx = audio.get("sfx") or {}
+    if sfx.get("local_synthesis") is True:
+        errs.append("FORBIDDEN: audio.sfx.local_synthesis is true. Never synthesize foley with NumPy/FFmpeg noise or sine waves; keep native clip audio or real recordings.")
     return errs
 
 
-def variant_scope(data: dict, variant_id: str | None) -> tuple[list[str], dict, dict, str]:
+def variant_scope(data: dict, variant_id: str | None) -> tuple[list[str], dict, dict, str, dict]:
     variants = data.get("variants") or {}
     if variant_id:
         if variant_id not in variants:
@@ -146,6 +192,7 @@ def variant_scope(data: dict, variant_id: str | None) -> tuple[list[str], dict, 
             v.get("sections") or {},
             v.get("master") or {"version": 0, "file": ""},
             f"master:{variant_id}",
+            v.get("nle_handoff") or data.get("nle_handoff") or {},
         )
     if variants:
         all_req, all_sec = [], {}
@@ -155,12 +202,19 @@ def variant_scope(data: dict, variant_id: str | None) -> tuple[list[str], dict, 
                     all_req.append(s)
             for k, sec in (v.get("sections") or {}).items():
                 all_sec[f"{vid}:{k}"] = sec
-        return all_req, all_sec, data.get("master") or {"version": 0, "file": ""}, "master"
+        return (
+            all_req,
+            all_sec,
+            data.get("master") or {"version": 0, "file": ""},
+            "master",
+            data.get("nle_handoff") or {},
+        )
     return (
         data.get("required_shots") or [],
         data.get("sections") or {},
         data.get("master") or {"version": 0, "file": ""},
         "master",
+        data.get("nle_handoff") or {},
     )
 
 
@@ -168,6 +222,11 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
     mode = data.get("mode", "full")
     if mode not in ("full", "edit-only", "solo-locked"):
         raise ValueError(f"Unsupported mode {mode!r}. Use full, edit-only, or solo-locked.")
+
+    edit_cfg = data.get("edit") or {}
+    edit_mode = edit_cfg.get("mode") or ("autonomous-draft" if data.get("schema_version", 4) < 4 else "nle-handoff")
+    if edit_mode not in ("nle-handoff", "autonomous-draft"):
+        raise ValueError(f"Unsupported edit.mode {edit_mode!r}. Use 'nle-handoff' or 'autonomous-draft'.")
 
     reasons: dict[str, list[str]] = {
         "pitch": [],
@@ -180,6 +239,8 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
     }
 
     audio_errs = check_audio_policy(data)
+    director_thread = str(data.get("director_thread") or "").strip()
+    max_comp_s = max_comprehension_seconds(data)
 
     # Gate 01 -> pitch
     brief = data.get("brief") or {}
@@ -191,8 +252,21 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
             reasons["pitch"].append("Brand source unverified (set brand.source to 'creator-upload' or 'verified-site', never an old video).")
         if not brand.get("conflicts_resolved", True):
             reasons["pitch"].append("Unresolved brand identity conflict in brand.conflicts_resolved.")
-    if mode == "full" and not (data.get("research") or []):
-        reasons["pitch"].append("No niche research entries logged in research[].")
+    if mode == "full":
+        research = data.get("research") or []
+        if not research:
+            reasons["pitch"].append("No research/reference entries logged in research[].")
+        elif data.get("schema_version", 4) >= 4:
+            has_lateral = any(
+                isinstance(r, dict)
+                and (r.get("kind") in ("watched-lateral", "creator-ref") or r.get("lateral") is True)
+                for r in research
+            )
+            if not has_lateral:
+                reasons["pitch"].append(
+                    "Missing Borrowed-Spine lateral reference: log at least one watched non-category or creator-supplied reference "
+                    "(kind='watched-lateral' or 'creator-ref') in research[]. Text-read competitor articles alone cause mode collapse."
+                )
 
     # Gate 02 -> screenplay
     if mode == "full":
@@ -215,7 +289,23 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
         if not version_approved(sp):
             reasons["visual-lock"].append("Screenplay lacks explicit approval matching screenplay.version.")
         if mode == "full" and sp.get("dialogue_led", True) and not (sp.get("table_read_reviewers") or []):
-            reasons["visual-lock"].append("Dialogue-led screenplay requires Gate 03 table-read reviewers in screenplay.table_read_reviewers[].")
+            reasons["visual-lock"].append("Dialogue-led screenplay requires dialect table-read reviewers in screenplay.table_read_reviewers[].")
+        if data.get("schema_version", 4) >= 4 and mode != "edit-only":
+            cvt = sp.get("cold_viewer_test") or {}
+            ev_thr = str(cvt.get("evaluator_thread") or "").strip()
+            comp_s = cvt.get("seconds_to_comprehension")
+            if not cvt.get("passed"):
+                reasons["visual-lock"].append("Gate 03 Blind Cold-Viewer Script Test has not passed (screenplay.cold_viewer_test.passed).")
+            if not ev_thr:
+                reasons["visual-lock"].append("Record the fresh unbriefed thread ID in screenplay.cold_viewer_test.evaluator_thread.")
+            elif director_thread and ev_thr == director_thread:
+                reasons["visual-lock"].append("Blind Cold-Viewer Script Test must run in a separate unbriefed thread (evaluator_thread != director_thread).")
+            if not isinstance(comp_s, (int, float)) or comp_s <= 0 or comp_s > max_comp_s:
+                reasons["visual-lock"].append(f"Screenplay comprehension time ({comp_s!r}s) must be >0 and <= {max_comp_s}s.")
+            music_req = bool(((data.get("audio") or {}).get("music") or {}).get("required", False))
+            silence_beats = (data.get("audio") or {}).get("silence_beats") or []
+            if music_req and not silence_beats:
+                reasons["visual-lock"].append("Tension & Silence Curve missing: record explicit silence/drop beats in audio.silence_beats[] when music is planned.")
         sp_file = resolve_file(base, sp.get("file", ""))
         if sp.get("file"):
             if sp_file is None or not sp_file.is_file():
@@ -244,7 +334,7 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
         if active_engine(data) not in ("muse", "flow", "hybrid"):
             reasons["generate-video"].append("Set execution.engine to 'muse', 'flow', or 'hybrid' before generating video.")
 
-    # Gate 05 -> assemble-partial & edit (FIXED: inherits generate-video in non-edit-only modes!)
+    # Gate 05 -> assemble-partial & edit
     if mode != "edit-only":
         reasons["assemble-partial"].extend(reasons["generate-video"])
         reasons["edit"].extend(reasons["generate-video"])
@@ -252,7 +342,23 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
         reasons["assemble-partial"].extend(audio_errs)
         reasons["edit"].extend(audio_errs)
 
-    req_shots, sections, master, master_rev_key = variant_scope(data, variant_id)
+    if edit_cfg.get("code_drawn_ui") is True:
+        msg = "FORBIDDEN: edit.code_drawn_ui is true. Never draw fake phone UIs, bills, or ink animations with PIL/OpenCV."
+        reasons["edit"].append(msg)
+        reasons["assemble-partial"].append(msg)
+
+    if data.get("schema_version", 4) >= 4:
+        sl_path = resolve_file(base, edit_cfg.get("shot_log_file", ""))
+        if not edit_cfg.get("multimodal_logged") or sl_path is None or not sl_path.is_file() or sl_path.stat().st_size == 0:
+            msg = "Multimodal ShotLog missing: watch raw clips with a video+audio model and save edit.shot_log_file (edit.multimodal_logged=true) before cutting/exporting."
+            reasons["edit"].append(msg)
+            reasons["assemble-partial"].append(msg)
+        if edit_mode == "autonomous-draft" and not edit_cfg.get("editor_multimodal"):
+            msg = "FORBIDDEN: edit.mode='autonomous-draft' requires a video+audio multimodal editor (edit.editor_multimodal=true). Blind text-only models (Codex) cannot cut video."
+            reasons["edit"].append(msg)
+            reasons["assemble-partial"].append(msg)
+
+    req_shots, sections, master, master_rev_key, handoff = variant_scope(data, variant_id)
     acc = data.get("accepted_returns") or {}
     if not req_shots:
         msg = f"No required_shots[] listed for {'variant ' + variant_id if variant_id else 'production'}."
@@ -276,7 +382,7 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
         is_music = entry.get("kind") == "music" or shot_id.lower().startswith(("bgm", "theme", "music", "lyria"))
         src = entry.get("source", "")
         if src == "local-synth" or (is_music and music_required and src not in ("google-lyria", "creator-supplied-lyria")):
-            err = f"FORBIDDEN MUSIC PROVENANCE on {shot_id}: source={src!r}. Must be 'google-lyria' or 'creator-supplied-lyria'."
+            err = f"FORBIDDEN AUDIO PROVENANCE on {shot_id}: source={src!r}. Music must be Google Lyria; foley must be native/recorded (never local-synth)."
             reasons["edit"].append(err)
             reasons["assemble-partial"].append(err)
             continue
@@ -287,21 +393,60 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
 
     # Gate 06 -> deliver
     reasons["deliver"].extend(reasons["edit"])
-    reviews = data.get("director_reviews") or {}
-    for sec_name, sec in sections.items():
-        rev = reviews.get(sec_name)
-        if not isinstance(rev, dict) or rev.get("verdict") != "pass" or rev.get("version") != sec.get("version"):
-            reasons["deliver"].append(f"Section '{sec_name}' (v{sec.get('version')}) lacks matching passing Director QA review.")
-        elif not (rev.get("html_freeze_pass") and rev.get("watched_and_listened")):
-            reasons["deliver"].append(f"Section '{sec_name}' QA must confirm html_freeze_pass and watched_and_listened.")
-    mfile = resolve_file(base, master.get("file", ""))
-    if not is_real_media(mfile, expect_video=True):
-        reasons["deliver"].append(f"Final master video missing, empty, or not a video file: {master.get('file')}")
-    mrev = reviews.get(master_rev_key) or reviews.get("master")
-    if not isinstance(mrev, dict) or mrev.get("verdict") != "pass" or mrev.get("version") != master.get("version"):
-        reasons["deliver"].append(f"Master (v{master.get('version')}) lacks matching passing Director QA review.")
-    elif not (mrev.get("html_freeze_pass") and mrev.get("watched_and_listened")):
-        reasons["deliver"].append("Master QA must confirm html_freeze_pass and watched_and_listened.")
+    if edit_mode == "nle-handoff":
+        fcpxml_p = resolve_file(base, handoff.get("fcpxml_file", ""))
+        if fcpxml_p is None or not fcpxml_p.is_file() or fcpxml_p.suffix.lower() != ".fcpxml":
+            reasons["deliver"].append(f"NLE handoff missing valid .fcpxml timeline: {handoff.get('fcpxml_file')!r}")
+        else:
+            try:
+                root = ET.parse(fcpxml_p).getroot()
+                if root.tag != "fcpxml":
+                    reasons["deliver"].append(f"Invalid FCPXML root tag <{root.tag}> in {fcpxml_p.name}.")
+            except ET.ParseError as exc:
+                reasons["deliver"].append(f"Malformed FCPXML in {fcpxml_p.name}: {exc}")
+        cs_p = resolve_file(base, handoff.get("cut_sheet_file", ""))
+        if cs_p is None or not cs_p.is_file() or cs_p.stat().st_size == 0:
+            reasons["deliver"].append(f"NLE handoff missing 1-page CUT-SHEET.md: {handoff.get('cut_sheet_file')!r}")
+        subclips = handoff.get("subclips") or []
+        if not subclips:
+            reasons["deliver"].append("NLE handoff lists zero exported subclips in nle_handoff.subclips[].")
+        for sc in subclips:
+            scp = resolve_file(base, sc)
+            if not is_real_media(scp, expect_video=True):
+                reasons["deliver"].append(f"NLE handoff sub-clip missing or not a video file: {sc}")
+    else:
+        # Mode B: restricted autonomous-draft
+        reviews = data.get("director_reviews") or {}
+        for sec_name, sec in sections.items():
+            rev = reviews.get(sec_name)
+            if not isinstance(rev, dict) or rev.get("verdict") != "pass" or rev.get("version") != sec.get("version"):
+                reasons["deliver"].append(f"Section '{sec_name}' (v{sec.get('version')}) lacks matching passing Director QA review.")
+            elif not (rev.get("html_freeze_pass") and rev.get("watched_and_listened")):
+                reasons["deliver"].append(f"Section '{sec_name}' QA must confirm html_freeze_pass and watched_and_listened.")
+        mfile = resolve_file(base, master.get("file", ""))
+        if not is_real_media(mfile, expect_video=True):
+            reasons["deliver"].append(f"Draft master video missing, empty, or not a video file: {master.get('file')}")
+        mrev = reviews.get(master_rev_key) or reviews.get("master")
+        if not isinstance(mrev, dict) or mrev.get("verdict") != "pass" or mrev.get("version") != master.get("version"):
+            reasons["deliver"].append(f"Master (v{master.get('version')}) lacks matching passing Director QA review.")
+        elif not (mrev.get("html_freeze_pass") and mrev.get("watched_and_listened")):
+            reasons["deliver"].append("Master QA must confirm html_freeze_pass and watched_and_listened.")
+        if data.get("schema_version", 4) >= 4:
+            cvr = data.get("cold_viewer_review") or {}
+            ev_thr = str(cvr.get("evaluator_thread") or "").strip()
+            comp_s = cvr.get("seconds_to_comprehension")
+            if not cvr.get("passed"):
+                reasons["deliver"].append("Mode B delivery requires a passing unbriefed multimodal Cold-Viewer MP4 watch (cold_viewer_review.passed).")
+            if not ev_thr:
+                reasons["deliver"].append("Record fresh unbriefed evaluator thread ID in cold_viewer_review.evaluator_thread.")
+            elif director_thread and ev_thr == director_thread:
+                reasons["deliver"].append("Cold-Viewer MP4 review must come from a separate unbriefed thread (evaluator_thread != director_thread).")
+            if not isinstance(comp_s, (int, float)) or comp_s <= 0 or comp_s > max_comp_s:
+                reasons["deliver"].append(f"Cold-Viewer MP4 comprehension time ({comp_s!r}s) must be >0 and <= {max_comp_s}s.")
+            if mfile is not None and mfile.is_file():
+                live_mhash = file_sha256(mfile)
+                if cvr.get("master_sha256") != live_mhash:
+                    reasons["deliver"].append("cold_viewer_review.master_sha256 does not match the current master file hash (re-run blind MP4 watch on latest export).")
 
     gate_checks = [
         ("01-discover", reasons["pitch"]),
@@ -309,10 +454,14 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
         ("03-screenplay", reasons["visual-lock"] if mode != "edit-only" else []),
         ("04-visual-lock", reasons["generate-video"] if mode != "edit-only" else []),
         ("05-production", reasons["edit"]),
-        ("06-edit-qa", reasons["deliver"]),
+        ("06-handoff-qa", reasons["deliver"]),
     ]
     current_gate = "complete"
-    guidance = "All gates satisfied. Ready to deliver verified master."
+    guidance = (
+        "All gates satisfied. Ready to hand off editable NLE package (Timeline.fcpxml + sub-clips + Cut Sheet) to the creator."
+        if edit_mode == "nle-handoff"
+        else "All gates satisfied. Ready to deliver verified multimodal draft."
+    )
     blockers: list[str] = []
     for gid, errs in gate_checks:
         if errs:
@@ -322,6 +471,7 @@ def evaluate(data: dict, base: Path, variant_id: str | None = None) -> dict:
             break
     return {
         "mode": mode,
+        "edit_mode": edit_mode,
         "variant": variant_id,
         "current_gate": current_gate,
         "guidance": guidance,
@@ -334,11 +484,12 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
 
-    p_init = sub.add_parser("init", help="Create a new v3 production.json record.")
+    p_init = sub.add_parser("init", help="Create a new v4 production.json record.")
     p_init.add_argument("record", type=Path)
     p_init.add_argument("--title", default="Untitled film")
     p_init.add_argument("--mode", choices=("full", "edit-only", "solo-locked"), default="full")
     p_init.add_argument("--review-lang", default="en", help="Creator's preferred review language (e.g., ta, en).")
+    p_init.add_argument("--edit-mode", choices=("nle-handoff", "autonomous-draft"), default="nle-handoff")
 
     p_hash = sub.add_parser("hash", help="Print SHA-256 content hash of a file for approval locking.")
     p_hash.add_argument("file", type=Path)
@@ -365,8 +516,11 @@ def main() -> int:
             if args.record.exists():
                 ap.error(f"{args.record} already exists. Inspect it instead of overwriting.")
             args.record.parent.mkdir(parents=True, exist_ok=True)
-            args.record.write_text(json.dumps(starter(args.title, args.mode, args.review_lang), indent=2, ensure_ascii=False) + "\n", encoding="utf8")
-            print(f"Created {args.record} (schema=3, mode={args.mode}, review_language={args.review_lang})")
+            args.record.write_text(
+                json.dumps(starter(args.title, args.mode, args.review_lang, args.edit_mode), indent=2, ensure_ascii=False) + "\n",
+                encoding="utf8",
+            )
+            print(f"Created {args.record} (schema=4, mode={args.mode}, edit_mode={args.edit_mode}, review_language={args.review_lang})")
             return 0
 
         data = json.loads(args.record.read_text(encoding="utf-8-sig"))
@@ -379,7 +533,7 @@ def main() -> int:
                 print(json.dumps(report, indent=2, ensure_ascii=False))
             else:
                 vtag = f" [variant={args.variant}]" if args.variant else ""
-                print(f"CURRENT GATE{vtag}: {report['current_gate']}")
+                print(f"CURRENT GATE{vtag} (edit_mode={report['edit_mode']}): {report['current_gate']}")
                 print(f"NEXT ACTION: {report['guidance']}")
                 for b in report["blockers"]:
                     print(f"  - {b}")

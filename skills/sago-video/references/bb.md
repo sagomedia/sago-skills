@@ -1,6 +1,6 @@
-# bb Cross-Provider Collaboration, Fast Visual Delegation & Recovery
+# bb Cross-Provider Collaboration, Blind Cold-Viewer Tests & Multimodal Delegation
 
-Load this reference when entering **Gate 02 (Pitch)**, **Gate 03 (Table-Read)**, **Gate 04 (Antigravity Fast Visuals)**, or **Gate 06 (Section Editing)** inside bb Desktop. Every lead provider (Codex, Antigravity/Gemini, Claude) uses these exact CLI commands.
+Load this reference when entering **Gate 02 (Pitch)**, **Gate 03 (Blind Cold-Viewer Test)**, **Gate 04 (Antigravity Fast Visuals)**, or **Gate 05–06 (Multimodal Shot-Logging / Draft QA)** inside bb Desktop. Every lead provider (Codex, Antigravity/Gemini, Claude) uses these exact CLI commands.
 
 Outside bb Desktop, use persistent native collaborators where supported and disclose gaps honestly; never simulate competing models.
 
@@ -21,20 +21,19 @@ For each `"available": true` provider, query its catalog (never combine `--proje
 bb provider models "$PROVIDER" --environment "$BB_ENVIRONMENT_ID" --json
 ```
 
-### Selection Rules
+### Selection & Capability Rules
 1. Pick one strongest suitable model per **distinct creative model family** (e.g., `codex` → `gpt-6.3-astra`, `acp-antigravity` → `gemini-4-neon` and `claude-opus-5-5`).
 2. **Deduplicate alternate routes** to the same underlying model; prefer direct routes.
-3. Treat current model names as examples—adapt dynamically as stronger models appear.
-4. Check `supportedReasoningEfforts` before passing `--reasoning-level`; omit if unsupported.
-5. Spawn an independent child even for the lead's own family so every pitch starts clean.
-6. Respect explicit creator model choices; report unavailable models honestly.
+3. Check `supportedReasoningEfforts` before passing `--reasoning-level`; omit if unsupported.
+4. **Hard Multimodal Routing Rule:** Any task requiring **watching video + listening to synced audio** (Gate 05 raw-clip shot-logging, Mode B rough-cut editing, or Gate 06 blind MP4 watch) **MUST** run on a native video+audio multimodal model (e.g., `acp-antigravity` / Gemini). **Never assign video watching or editing to a text-only shell model (Codex).**
+5. Respect explicit creator model choices; report unavailable models honestly.
 
 ---
 
-## 2. Gate 02 — Visible Idea Round (Pitch)
+## 2. Gate 02 — Visible Idea Round (Borrowed Spine Pitch)
 
-Write one immutable, sanitized `idea-brief.md` (verified brand identity, viewer tension, live research with watched/read labels, constraints, open creative space). Include the author assignment:
-> Work independently on the concept only. Propose one original shootable commercial: title, 0–3s hook & first sound/line, emotional turn, visible proof, ending, speech mode, hardest shot to test cheaply, and one honest trade-off. Do not generate assets, edit files, or spawn subagents.
+Write one immutable, sanitized `idea-brief.md` containing: verified brand identity, human tension, the chosen **Lateral `SpineCard`** (borrowed rhythm/silence/psychology mechanics + safe cliché to kill), One-Problem/One-Business constraint, and this assignment:
+> Work independently on the concept only. Map the Borrowed Spine's psychological rhythm onto this product truth. Propose one original shootable commercial: title, 0–3s face/stakes hook, visible causal bridge (`Action → Mechanism → Outcome`) by ≤15s, tension & silence beats, ending, speech mode, hardest shot, and the 3 exact mechanics stolen from the reference. Do not generate assets, edit files, or spawn subagents.
 
 Spawn all selected authors **in parallel**:
 
@@ -53,52 +52,47 @@ bb thread spawn \
   --json
 ```
 
-Record each thread `.id`, provider, model, and version in `production.json` immediately. Wait (`bb thread wait "$CHILD" --timeout 5m --json`), verify (`bb thread show`, `bb thread output`), and check for **convergence**: if two pitches share the same premise/hook, send the weaker duplicate back *in place* (`bb thread tell --mode queue`) for a genuinely distinct concept before presenting.
-
-Present concise attributed summaries in the creator's `review_language` with `@thread:thr_…` links + 1-sentence recommendation. **No extra director story. No silent blend. END THE TURN.**
+Record `.id`, provider, model, and version in `production.json`. Wait (`bb thread wait "$CHILD" --timeout 5m --json`), verify (`bb thread show`, `bb thread output`), and push back *in place* (`bb thread tell --mode queue`) if pitches converge on the same premise. Present concise summaries in `review_language` with `@thread:thr_…` links + 1-sentence recommendation. **No extra director story. END THE TURN.**
 
 ### In-Place Revisions
-Before revising any child thread, read `bb thread log "$CHILD_ID" --all --format json` (preserving any direct creator comments), then send the targeted revision **only to that child** via `bb thread tell "$CHILD_ID" --mode queue --message-file "$REV_FILE" --json`.
+Always inspect `bb thread log "$CHILD_ID" --all --format json` first (preserving any direct creator notes), then send the targeted revision to that same child via `bb thread tell "$CHILD_ID" --mode queue --message-file "$REV_FILE" --json`.
 
 ---
 
-## 3. Gate 03 — Mandatory Writers' Room Table-Read
+## 3. Gate 03 — Blind Cold-Viewer Script Test & Dialect Check
 
-For any **dialogue-led** film, never present a solo first-draft screenplay directly to the creator. After drafting v1:
-1. Send the draft scenes + lines to **2 existing visible story threads** (preferring the winning concept's author + 1 independent critic) via `bb thread tell --mode queue` with one focused brief:
-   > Table-read only (no file edits). Flag (1) any "demo-speak" where characters explain a product to people who already know it, (2) stiff/textbook regional dialogue (e.g., unnatural Tamil/Tanglish), (3) lines the picture can carry silently, and (4) missing required spoken brand name. Return sharp replacement lines.
-2. Rewrite weak beats, record the reviewer thread IDs & revision in `production.json` (`screenplay.table_read_reviewers`), compute the screenplay SHA-256 hash, and present the polished script in the creator's `review_language` directly in chat.
+Never validate a screenplay only with agents that already read the brief and director notes. Run two fast checks before presenting to the creator:
+
+### A. Blind Cold-Viewer Stranger Test (Mandatory — Fresh Unbriefed Thread)
+Prepare `screen-layer.md` containing **ONLY what is literally seen on screen and heard out loud**, second by second — **ZERO brand brief, ZERO portfolio links, ZERO intent explanations**. Spawn ONE fresh visible thread (`"$FILM · Cold-Viewer · Script Test"`):
+> You have zero context about this company. Read ONLY the literal visuals and audio below as a distracted viewer scrolling on a phone. Answer honestly: (1) What product or company is this ad for? (2) Exactly HOW did the problem turn into the solution on screen (only what you literally saw)? (3) At what exact second did you stop guessing and understand the ad? (4) Where did you get bored or confused? (5) Flag any unnatural regional/Tamil lines or brand mispronunciation risks.
+
+**Kill rule:** If the blind reader guesses wrong, takes **>15s** (or >35% of runtime) to understand the premise, or invents a causal link not literally shown, rewrite the screenplay before asking the creator for approval. Record the blind thread ID and pass result in `production.json` (`screenplay.cold_viewer_test`).
+
+### B. Dialect Table-Read (Dialogue-Led Films)
+For spoken regional dialogue (e.g., Tamil/Tanglish), also send the draft lines to **1 existing story thread** (`bb thread tell --mode queue`) to kill stiff textbook phrasing and demo-speak while preserving the one clear benefit line.
 
 ---
 
 ## 4. Gate 04 — Fast Antigravity Visuals Delegation (When Lead ≠ Antigravity)
 
-Codex image generation takes ~90 seconds per image; **Antigravity (`acp-antigravity` / Nano Banana `image-generator`) runs 4–6× faster** with strong multi-reference consistency.
-
-- **If this lead runs on Antigravity:** Generate Gate 04 images directly in parallel batches.
-- **If this lead runs on Codex (or Claude) inside bb Desktop and `acp-antigravity` is available:** Spawn ONE dedicated visible child thread (`"$FILM · Antigravity · Visuals"`) on `--provider acp-antigravity` (e.g., `gemini-4-neon` or fastest available Antigravity model) with `--permission-mode accept-edits` (or `auto`), passing:
-  - Visual Bible + exact cast/set/prop/insert/keyframe specs for the current pass (**4A Look** first, then **4B/4C** after check-in via `bb thread tell`)
-  - Exact target folder inside the shared workspace and exact filenames
-  - Strict rule: **max 1 roll per rough blocking board**, zero PDFs, return exact saved paths + any visual issues spotted.
-- Only fall back to Codex image generation if `acp-antigravity` is unavailable or explicitly requested.
+Codex image generation takes ~90s/image; **Antigravity (`acp-antigravity` / `image-generator`) runs 4–6× faster**.
+- **If lead runs on Antigravity:** Generate Gate 04 images directly in parallel batches.
+- **If lead runs on Codex/Claude and `acp-antigravity` is available:** Spawn ONE visible child (`"$FILM · Antigravity · Visuals"`) on `--provider acp-antigravity` with `--permission-mode accept-edits`, passing Visual Bible, pass scope (**4A Look** → check-in → **4B/4C** via `bb thread tell`), exact workspace folder/filenames, **max 1 roll per rough blocking board**, and zero PDFs.
 
 ---
 
-## 5. Gate 06 — Dedicated Visible Section Editors
+## 5. Gate 05–06 — Multimodal Shot-Logger & Unbriefed MP4 Cold-Viewer
 
-Keep story and visuals threads separate from editing. For a divisible edit with team authorization, spawn dedicated visible section-editor children under this parent (favoring **Astra 6.3** and **Neon** today; reassess future models by verified cuts):
+### A. Multimodal Raw-Clip Shot-Logger (Gate 05)
+If the lead thread cannot natively watch moving video + hear synced audio, **delegate Gate 05 inspection** to a visible Gemini/Antigravity child (`"$FILM · Multimodal · Shot Logger"`). Require it to watch EVERY returned MP4 + WAV/MP3 directly (never 5-frame strips alone!) and write `ShotLog.json` logging:
+- Exact internal hard cuts and usable `[in_s, out_s)` sub-shots
+- **Native foley & ambient audio to KEEP** (pen scratches, clicks, latches, street tone)
+- Glitches, unintended voices, or hallucinated text (e.g. `"50MM REPORT"`) to trim or crop
+- TTS pronunciation/cadence errors (e.g. mispronounced brand name)
 
-```text
-Director (parent)
-├── Film · Astra · Story
-├── Film · Neon · Story
-├── Film · Opus · Story
-├── Film · Antigravity · Visuals      (when lead is non-Antigravity)
-├── Film · Astra · Edit · Opening
-└── Film · Neon · Edit · Proof
-```
-
-Inspect every returned render via `inspect_media.py --verify --levels --qa-sheet` + watch/listen with neighbouring joins. Send timecoded P1/P2 notes back to that same editor via `bb thread tell --mode queue`. **Never show unjudged cuts.**
+### B. Blind Multimodal MP4 Cold-Viewer (Mode B `autonomous-draft` ONLY)
+If the creator explicitly opted into Mode B (`autonomous-draft`), **NEVER ship the rendered MP4 until a FRESH unbriefed multimodal Gemini thread** (`"$FILM · Cold-Viewer · Watch Test"`, `evaluator_thread != director_thread`) watches the actual rendered `.mp4` (video + audio together, zero script/brief attached!) and confirms comprehension ≤15s, correct brand name heard, zero synthetic foley/sync glitches, and zero HTML/slideshow feel. Record its thread ID + master SHA-256 in `production.json` (`cold_viewer_review`).
 
 ---
 

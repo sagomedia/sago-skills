@@ -1,92 +1,78 @@
-# Anti-HTML Commercial Editing, Multi-Shot Trimming, Partial Returns & Director QA
+# Multimodal Raw-Clip Logging, Editable NLE Handoff (Default) & Restricted Draft Editing
 
-Load this reference at **Gate 05 (Return Review)** and **Gate 06 (Editing, QA & Delivery)**.
-
----
-
-## 1. Cut Thinking vs. HTML Layout Thinking
-
-The "HTML website" look happens when an agent arranges boxes on a canvas and eases them in. **Commercial editing is cut thinking—meaning lives in the joins between moving shots and sound.**
-
-### Always Do
-1. **Slice, normalize & sculpt 10–15s multi-shot blocks:** Treat each returned 10–15s Omni/Muse clip as raw multi-angle coverage. Normalize mixed returns (e.g., 720p Omni + 1080p Veo) onto one consistent delivery canvas (Lanczos scale, matching fps/Rec.709), trim out any brief mid-stroke hand glitches or garbled paper text (cover with verified diegetic inserts), strip unintended clip audio when replacing with Gemini TTS + Lyria, and time every hard cut to real performance and sound.
-2. **Cut sound first:** Lay verified dialogue/VO, continuous room tone, and Lyria music phrase structure first, then cut picture to performance and phrase boundaries—never a 2-second metronome.
-3. **Cut on action & pair with reaction:** Start movement in shot A, finish in shot B. Follow every key line or reveal with a human reaction shot.
-4. **Use J-cuts and L-cuts on dialogue:** Lead incoming audio or trail outgoing audio by 6–15 frames across cuts.
-5. **Change shot size or angle (>30°) across every cut** (unless a jump cut is intentional).
-6. **Vary shot rhythm & use match cuts as punctuation:** Hold on emotion/proof; trim tight on setup. Never imply false causality between unrelated people.
-7. **Restrained typography:** ≤5 words per beat, placed cleanly inside title-safe margins, brand font only, motivated timing. Sync captions cleanly with high contrast on dark and light frames.
-8. **Full sound bed:** Continuous room tone under every shot, foley on physical contact, Lyria score ducked cleanly under speech, and a deliberate beat of silence before the payoff.
-9. **TV / mobile end hold:** Hold brand, offer, and phone/QR readable for ≥3–5 seconds; verify QR scan at reduced size.
-
-### Never Do
-- Rounded feature cards, icon grids, bullet lists, glassmorphism panels, gradient blobs, or floating drop-shadow device mockups.
-- Ken Burns pans/zooms over static stills pretending to be video footage, or slideshow title cards between scenes.
-- A whoosh, zoom, swipe, or crossfade on every cut (hard cuts carry ~90% of commercial edits).
-- On-screen text repeating voice-over verbatim, or VO narrating what the picture already shows.
-- Locally synthesized music, wall-to-wall flat-volume score, emojis, progress bars, or unrequested opening logo stings.
+Load this reference at **Gate 05 (Return Logging)** and **Gate 06 (NLE Handoff or Opt-In Draft Edit)**.
 
 ---
 
-## 2. Return Review, Approved Deviations & Partial-Return Recovery (Gate 05)
+## 1. Why Flagship Commercials End in an Editable NLE Handoff (Not FFmpeg)
 
-Run `scripts/inspect_media.py` on every returned folder (handles `.mp4`, `.wav`, and native `.mp3` Lyria returns), then **watch and listen**:
+Commercial timing lives at **40–120 ms (1–3 frames)**: cutting 3 frames before a hand lands, holding 0.6s on an eye-blink before a smile breaks, dropping music out right before a real pen click. Code-based editing (`write Python/FFmpeg → render → inspect`) runs open-loop and repeatedly collapses into blind clip-stitching, lost native foley, synthetic noise beeps, and flat music.
+
+**Therefore Gate 06 splits cleanly into two explicit modes:**
+- **Mode A — `nle-handoff` (DEFAULT for all flagship commercials, humor, regional dialogue & brand films):** Video-watching multimodal AI logs every raw clip → `scripts/nle_handoff.py` exports **normalized, padded sub-clips with NATIVE AUDIO INTACT + clean separate Voice/Lyria/Overlay stems + `Timeline.fcpxml` + 1-page `CUT-SHEET.md`** → Creator finishes the **15–20 minute human cut** in DaVinci Resolve, CapCut, Premiere Pro, or Final Cut Pro.
+- **Mode B — `autonomous-draft` (RESTRICTED OPT-IN ONLY):** Allowed strictly when the creator explicitly requests an automated cut for fast internal drafts, screen-recording demos, audiograms, caption burns, resizing, or locked-order templates. **Never allowed on a text-only shell model (Codex).**
+
+---
+
+## 2. Gate 05 — Mandatory Multimodal Raw-Clip Logging (`ShotLog.json`)
+
+Before cutting OR exporting an NLE package, inspect every returned asset:
+1. Run deterministic media decode & match:
+   ```bash
+   python3 "$SKILL_DIR/scripts/inspect_media.py" "$RETURNS_DIR" --verify --levels --match "$EXPECTED_CSV"
+   ```
+2. **Watch and listen end-to-end with a native video+audio multimodal model** (if lead is text-only Codex, delegate to an `acp-antigravity` Gemini child per [bb.md](bb.md#5-gate-0506--multimodal-shot-logger--unbriefed-mp4-cold-viewer)). **Never rely on 5-frame PNG strips alone.**
+3. Write `ShotLog.json` recording for every returned multi-shot clip:
+   - Exact internal hard cuts and usable `[in_s, out_s)` sub-shot ranges (NEVER blind `-t` duration fitting!)
+   - **`keep_native_audio: true`** + timestamped **native foley gold** (e.g., *"00:06.5 crisp real pen click; 00:10.0–00:11.0 real metal toolbox latches; 00:12–00:14 real washer spin"* — **NEVER strip raw clip audio blindly with `-an`!**)
+   - Glitches, stray generator mumbles, or hallucinated text (e.g., `"50MM REPORT"`) to trim out or safely frame around (note: **never** strip/circumvent platform watermarks; switch to watermark-free tiers/Muse for clean commercial finals)
+   - TTS pronunciation or cadence defects (e.g., brand misread as `"சகோ"`) requiring a quick audio retake
+   - Approved creator deviations (`accepted-deviation` + note) so nobody re-rolls accepted takes.
+
+### Partial-Return / Quota-Halt Recovery
+If the active variant returns most clips before hitting a generator cap, accept all usable returns, log them into `ShotLog.json`, run `gate.py check production.json assemble-partial --variant <id>`, export the partial NLE handoff marking the exact gap, and issue a tiny **delta queue** for ONLY the missing critical IDs.
+
+---
+
+## 3. Gate 06 Mode A — Editable NLE Handoff (`scripts/nle_handoff.py`)
+
+Run the deterministic NLE handoff builder on the multimodal-verified `ShotLog.json`:
 
 ```bash
-python3 "$SKILL_DIR/scripts/inspect_media.py" "$RETURNS_DIR" --verify --levels --match "$EXPECTED_CSV"
-python3 "$SKILL_DIR/scripts/inspect_media.py" "$CLIP_PATH" --qa-sheet "$QA_DIR/S01-qa.png"
+python3 "$SKILL_DIR/scripts/nle_handoff.py" ShotLog.json NLE-Handoff/
 ```
 
-Record every inspected clip in `production.json` (`accepted_returns`) with its exact status:
-- **`accepted`:** Meets pass test; record usable `[in, out)` sub-ranges (especially inside 10–15s multi-shot blocks!).
-- **`accepted-deviation`:** Creator explicitly accepted a minor departure from the script (e.g., index-finger tap instead of thumb). Record the deviation note so no later reviewer rejects or re-rolls it!
-- **`retake`:** Supply versioned replacement prompt, failed timestamp, protected elements, and pass test.
-- **`quota-blocked`:** External generator hit hourly/weekly cap before generating this ID.
-
-### Partial-Return / Quota-Halt Handling
-Never stay paralyzed when a primary variant returns most clips (e.g., 14/16 clips + VO + Lyria MP3) and hits a quota limit while a secondary variant sits at 0%:
-1. Inspect and accept all usable returned assets for the **active variant** (`--variant`).
-2. Check `gate.py check production.json assemble-partial --variant <id>` — you may cut and align the covered sections privately, mark the exact missing time window cleanly, and hand the creator a tiny **delta recovery queue** containing *only* the missing priority IDs (never re-rolling accepted clips!).
-3. Keep `deliver` blocked until the variant's required clips are complete (or the creator explicitly approves an editorial cover) AND all 7 Director QA checks pass.
-
----
-
-## 3. Section-Editor Assignment Contract (Gate 06)
-
-When splitting an edit across visible section-editor threads ([bb.md](bb.md#5-gate-06--dedicated-visible-section-editors)), give each editor:
-- Approved screenplay beat & emotional intent + any `accepted-deviation` notes
-- Exclusive sequence range `[in, out)`, exact fps, resolution, aspect, Rec.709 color target
-- Accepted media paths (and chosen sub-clip time ranges from multi-shot blocks) + verified audio stems
-- Incoming/outgoing boundary stills, motion direction, eyelines, crossing J/L audio notes, and handles
-- Protected lines, verified numbers/proof, dedicated private output folder, playable H.264/48kHz spec, and pass test
-- Hard rule: **never overwrite sources, neighbouring sections, or master; no delegation**
+What `nle_handoff.py` delivers into `NLE-Handoff/` (zero destructive baking, ready in seconds):
+- **`subclips/`:** Every logged sub-shot sliced from the multi-shot Flow/Muse originals with **configurable head/tail handles (default `+0.5s` / 12 frames)**, normalized to one delivery canvas/fps/Rec.709, and **native clip audio preserved untouched (`48kHz PCM/AAC`)**.
+- **`stems/voice/`:** Clean, separate Gemini TTS clips (never baked into a flat mix).
+- **`stems/music/`:** Raw, **un-ducked** Google Lyria track so the human editor can drop it in right on a physical click and carve real silence.
+- **`overlays/`:** Clean verified transparent/high-res visual proof assets (zero `PIL`/OpenCV-drawn fake phones, zero `"For illustration only"` stamps).
+- **`Timeline.fcpxml`:** Standards-valid **FCPXML 1.9** timeline importing cleanly into DaVinci Resolve, Final Cut Pro, Premiere Pro, and CapCut:
+  - **V1 (Primary Storyline):** Trimmed sub-clips with handles
+  - **V2 (Lane +1):** Clean proof overlay placements at exact story beats
+  - **A1 (Attached to V1):** Untouched native clip foley & room tone
+  - **A2 (Lane -1):** Separate Voice / TTS stems aligned to gestures
+  - **A3 (Lane -2):** Un-ducked Lyria music starting at the scripted drop beat (NOT frame 0!)
+  - **Markers:** Silence drops, hit sync points, glitch/retake callouts.
+- **`CUT-SHEET.md`:** A 1-page human finishing guide for Gokul's **15–20 minute NLE session**: beat-by-beat timings, native foley hits to solo/feature, where to pull music to zero, L-cut nudge targets, and a 3-person cold-viewer test checklist before publishing.
 
 ---
 
-## 4. 7-Point Director QA Gate (Mandatory Before Showing Creator)
+## 4. Gate 06 Mode B — Restricted Multimodal Draft Editing (Opt-In ONLY)
 
-Run on **every subagent section** (checked with neighbouring joins) **and** the final master:
+Only use when `edit.mode == "autonomous-draft"` is explicitly requested (internal rough cuts, screen demos, audiograms, batch resizing, caption burns).
 
-1. **Full decode, audio provenance & spec:** Run `inspect_media.py <file> --verify --levels --qa-sheet <qa.png>`. Zero decode errors, exact dimensions/fps/aspect/duration, 48kHz audio (~−15 LUFS web / brief spec, < −1 dBTP), and **verified Lyria-only music provenance** (zero local synth tracks).
-2. **HTML Freeze Test:** Open the 5-frame `--qa-sheet` PNG visually. **Any frame looking like a web page, feature card, or slide FAILS immediately.**
-3. **Muted watch:** Does the story read and hold attention from frame 1 without sound?
-4. **Audio-only listen:** No dead air, pops, level jumps at joins, or speech buried under music; foley lands on contact.
-5. **Cut motivation & joins:** Loop every cut and boundary (`--join-next`); verify action/eyeline/sound motivation, zero flash frames, zero transition mush from sliced multi-shot clips, zero false causality.
-6. **Continuity & identity:** Face, wardrobe, product/insert numbers, lighting, and grade hold consistent; zero morphing hands or gibberish text.
-7. **Speech & captions:** Lip sync within ~2 frames, speaker clear, Tamil/English pronunciation, amounts, and caption contrast verified at desktop and phone sizes.
+### Unbreakable Mode B Rules (Enforced by `gate.py`)
+1. **Multimodal editor required (`editor_multimodal: true`):** Must run on a video+audio-watching model. Text-only shell models are hard-blocked.
+2. **Shot-log required (`shot_log_file`):** Every cut must come from logged `[in_s, out_s)` boundaries in `ShotLog.json` — zero blind `-t` concatenation, zero stale audio/SRT reuse from an earlier cut.
+3. **Zero synthetic audio (`audio.music.local_synthesis: false`, `audio.sfx.local_synthesis: false`):** Never synthesize music OR NumPy/FFmpeg white-noise/sine-wave foley. Use native clip foley + verified real SFX + Lyria only, with scripted silence windows.
+4. **Zero code-drawn proof graphics (`edit.code_drawn_ui: false`):** Never manufacture phone UIs, bills, or ghost-pen ink trails with `PIL`/`OpenCV`. Use verified screen captures or clean graphic plates.
+5. **Unbriefed Blind MP4 Cold-Viewer Gate:** Before delivering ANY Mode B MP4, spawn a **fresh, unbriefed multimodal thread** (`evaluator_thread != director_thread`) with ZERO script/brief context to watch the actual MP4 and verify:
+   - Cold comprehension **≤15s** (or ≤35% duration), correct product & causal mechanism identified
+   - Correct brand name heard (catches TTS mispronunciations)
+   - Zero audio-visual desync, zero synthetic beeps, zero flat wall-to-wall music
+   - **7-point Technical & Visual QA:** `inspect_media.py --verify --levels --qa-sheet` passes with 0 decode errors, ~−15 LUFS / <−1 dBTP, and 5-frame HTML Freeze Test clean.
 
-*Honest limitation:* If this host cannot watch/hear actual media playback, state exactly what remains unverified—never certify creative sign-off blindly.
-
-### Timecoded Revision Note Format (Back to Same Editor — Max 5 Notes/Round)
-```text
-[P1] 00:07.12–00:08.03 | Cut leaves her face before the punchline finishes | Payoff must land on Amma's reaction | L-cut dialogue 10 frames over MCU reaction, trim incoming wide | Keep music drop at 00:08.00
-```
-
----
-
-## 5. Final Master & Delivery
-
-- Assemble validated picture sections against **one continuous 48kHz audio mix** (avoiding AAC padding glitches at cuts), progressive H.264 `yuv420p` `+faststart`.
-- Deliver verified viewing copy (captioned + clean + SRT/VTT as requested), runtime, key decisions, remaining limits, and **clickable absolute file paths** (URL-encoded spaces in bb Markdown).
-- Keep source rushes, failed cuts, and `_superseded/` archives out of client packages.
-- **External writes are separate permissions:** Drive upload, sharing, publishing, and email each require explicit approval (verify remote ID & permissions before reporting links).
+### Delivery Hygiene (Both Modes)
+- Give clickable absolute file paths (URL-encoded spaces in bb Markdown), runtime, exact remaining caveats, and remind the creator to run a **10-minute 3-person cold-viewer phone watch** before client publication.
+- Separate explicit permissions for Drive upload, sharing, publishing, or email.
