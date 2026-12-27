@@ -73,29 +73,26 @@ A curated, battle-tested suite of agentic skills and automation CLI drivers for 
 
 ---
 
-### 5. `sago-video` (Ad Director & Dual-Engine AI Video Production)
+### 5. `sago-video` (Ad Director & 15s Multi-Shot Dual-Engine AI Video Production)
 - **Path:** `skills/sago-video/`
 - **Capabilities:**
-  - **6 evidence-driven gates** (`01 Discover → 02 Pitch → 03 Screenplay → 04 Visual Lock → 05 Production → 06 Edit & QA`) enforced via `scripts/gate.py` so agents never rush past decisions or fake rough renders.
-  - **Ad-director conversation & live niche research:** Researches real niche/regional ads (honestly tagged `watched` vs `read`) and asks 1–2 sharp questions instead of an intake form.
-  - **Visible cross-provider ideation in bb:** Dynamically discovers top models per family across live providers (e.g., Astra, Neon, Opus), spawns one visible child thread per model with the exact same brief, never invents an extra director story, and revises in place inside the original thread.
-  - **In-house image lock (0 video credits):** Coding agent generates 1-actor-per-sheet 3-panel character sheets, clean prop/set plates, storyboard contact sheets, and full-res native `16:9`/`9:16` start & end keyframes before any video generation.
-  - **Dual external video engine:** Supports **Muse Video 2** (multi-modal `@Image`/video/audio refs, audio-driven lip-sync) and **Google Flow / Veo 3.1 / Flow Agent** (pinned Project Style Rules, max-3 `@` Ingredients to Video, Frames to Video start/end bookends, Scenebuilder Extend/Jump To, Fast pilot before Quality).
-  - **Speech, music & anti-HTML commercial editing:** Natural speech routing (native synced dialogue, verified Google AI Studio Gemini 3.8 Flash TTS, off-screen/VO, or visual-only + dry SFX + Lyria 4), dedicated visible section editors, and a 7-point Director QA Gate with a 5-frame HTML Freeze Test contact sheet (`inspect_media.py --qa-sheet`).
+  - **Hard Asset-Ownership Contract + 6 evidence-driven gates** (`01 Discover → 02 Pitch → 03 Screenplay → 04 Visual Lock → 05 Production → 06 Edit & QA`) enforced via `scripts/gate.py` (brand verification, SHA-256 screenplay approval-drift lock, mandatory 2-model dialogue table-read, Lyria-only music provenance, per-variant `--variant` & `assemble-partial` quota recovery).
+  - **Ad-director conversation & visible bb collaboration:** Live niche research (tagged `watched` vs `read`), visible cross-provider ideation (Astra, Neon, Opus, etc.) with convergence pushback, mandatory Writers' Room dialect table-read, and creator `review_language` summaries in chat.
+  - **Antigravity-fast in-house visual lock (0 video credits):** Routes Gate 04 image generation to Antigravity (`image-generator` / Nano Banana — ~10–20s/img vs ~90s on Codex) across budgeted passes (4A Look + sample diegetic `"For illustration only"` UI insert → 4B max-1-roll blocking grid → 4C mode-specific anchors).
+  - **15s multi-shot packing across Muse Video 2 & Google Flow:** Packs 3–4 beats per 10–15s clip (**Muse Video 2** or **Google Flow Gemini Omni 1.2 Flash** up to 15s / **Veo 3.1** 4–8s hero & Start/End frames / **Flow Agent** pinned instructions) into **one canonical bundle** (`packets.py bundle --replace`) ordered by critical-path priority (**Hook → Climax → Proof**) so 45–60s films finish in ~4–8 generations instead of hitting quota walls.
+  - **External-only speech & Lyria music + anti-HTML editing QA:** Google AI Studio Gemini 3.8 Flash TTS, **Google Lyria ONLY** for BGM (never local synthesis), multi-shot slicing & sound-first editing, visible section editors, and 7-point Director QA with a 5-frame HTML Freeze Test (`inspect_media.py --qa-sheet`).
 - **CLI Tools:**
   ```bash
-  # Track and enforce production gates
-  python3 skills/sago-video/scripts/gate.py init production.json --title "Campaign"
-  python3 skills/sago-video/scripts/gate.py next production.json
-  python3 skills/sago-video/scripts/gate.py check production.json generate-video
+  # Track and enforce v3 gates (per-variant, partial assembly, hash lock, Lyria provenance)
+  python3 skills/sago-video/scripts/gate.py init production.json --title "Campaign" --review-lang ta
+  python3 skills/sago-video/scripts/gate.py hash screenplay.md
+  python3 skills/sago-video/scripts/gate.py check production.json assemble-partial --variant whatsapp_ta
 
-  # Package offline ZIPs for Muse, Google Flow, AI Studio TTS, Lyria 4, or SFX
-  python3 skills/sago-video/scripts/packets.py flow plan.json Flow-v1.zip
-  python3 skills/sago-video/scripts/packets.py muse plan.json Muse-v1.zip
-  python3 skills/sago-video/scripts/packets.py voice plan.json Voice-v1.zip
+  # Package ONE canonical bundle (Muse + Flow + Voice + Lyria + Queue.json) and archive old ZIPs
+  python3 skills/sago-video/scripts/packets.py bundle plan.json Production-Kit.zip --replace
 
-  # Verify returns and generate 5-frame HTML Freeze Test QA sheet
-  python3 skills/sago-video/scripts/inspect_media.py ./returns --verify --match Expected.csv
+  # Verify variant returns (.mp4, .wav, native .mp3 Lyria) and generate 5-frame HTML Freeze Test QA sheet
+  python3 skills/sago-video/scripts/inspect_media.py ./returns --verify --match Expected.csv --variant whatsapp_ta
   python3 skills/sago-video/scripts/inspect_media.py ./cut.mp4 --qa-sheet ./qa.png
   ```
 

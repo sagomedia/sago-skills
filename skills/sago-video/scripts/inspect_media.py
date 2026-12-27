@@ -156,7 +156,7 @@ def make_join_sheet(prev_clip: Path, next_clip: Path, out_png: Path, tile_w: int
     return {'join_sheet': str(out_png.resolve()), 'prev': str(prev_clip), 'next': str(next_clip)}
 
 
-def match_returns(plan_csv: Path, folder: Path, verify: bool = True) -> int:
+def match_returns(plan_csv: Path, folder: Path, verify: bool = True, variant: str | None = None) -> int:
     if not folder.is_dir():
         raise ValueError('Return path for --match must be a directory.')
     plan = {}
@@ -166,6 +166,8 @@ def match_returns(plan_csv: Path, folder: Path, verify: bool = True) -> int:
         if not req_cols <= set(reader.fieldnames or []):
             raise ValueError('Expected.csv requires headers: id,kind,target_seconds,required.')
         for line_no, row in enumerate(reader, 2):
+            if variant and (row.get('variant') or '').strip() not in ('', variant):
+                continue
             name = (row.get('id') or '').strip()
             kind = (row.get('kind') or '').strip().lower()
             mandatory = (row.get('required') or '').strip().lower()
@@ -233,6 +235,7 @@ def main() -> int:
     ap.add_argument('--levels', action='store_true', help='Measure integrated LUFS and true peak.')
     ap.add_argument('--csv', type=Path, help='Write inventory CSV to a new path.')
     ap.add_argument('--match', type=Path, help='Match returned folder against Expected.csv.')
+    ap.add_argument('--variant', help='With --match, check only rows matching this variant ID.')
     ap.add_argument('--qa-sheet', type=Path, help='Extract 5-frame HTML Freeze Test PNG strip from a video file.')
     ap.add_argument('--join-next', type=Path, help='With --qa-sheet, extract a 4-frame join strip from path -> join-next.')
     args = ap.parse_args()
@@ -246,7 +249,7 @@ def main() -> int:
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
         if args.match:
-            return match_returns(args.match, args.path, verify=True)
+            return match_returns(args.match, args.path, verify=True, variant=args.variant)
 
         found = candidates(args.path)
         if not found:

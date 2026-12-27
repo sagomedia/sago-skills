@@ -1,110 +1,96 @@
-# Ad Director Craft & Tool-Agnostic Filmmaking
+# Ad Director Craft, Dialogue Table-Read & Multi-Shot Filmmaking
 
-Load this reference at **Gate 01 (Discover)**, **Gate 02 (Pitch judging)**, and **Gate 03–04 (Screenplay & Visual Lock)**.
+Load this reference at **Gate 01 (Discover)**, **Gate 02 (Pitch)**, and **Gates 03–04 (Screenplay & Visual Lock)**.
 
 ---
 
-## 1. Talk Like an Ad Director (Gate 01)
+## 1. Talk Like an Ad Director & Verify Brand Truth (Gate 01)
 
-Never open with an intake form (audience / runtime / tone / CTA). Infer everything visible from the brief, website, and files, then open every first reply with three beats:
-
+Never open with an intake form. Infer what is visible from the brief and links, then open with three beats:
 1. **Human problem in one sentence:** Who hesitates, and why?
-2. **A provisional angle you can defend:** One concrete creative hypothesis the creator can react to.
+2. **A provisional creative angle you can defend.**
 3. **1–2 sharp questions** whose answers actually change the film.
 
-**Question test:** If no answer would change a shot, a line, or the structure, do not ask it. Highest-leverage questions:
-- *"What does a customer say right before they buy—or right before they walk away?"* (unlocks tension)
-- *"What can we actually show working on camera?"* (unlocks proof)
-- *"Who is the hero: the customer, the owner, or the product?"* (unlocks POV)
-- *"Where will people meet this—a TV break, muted Reels scroll, or a sales call?"* (unlocks channel & sound)
+**Brand Identity Verification Hierarchy (prevent stale-palette errors):**
+1. Creator-uploaded current logo / brand kit (**highest authority**).
+2. Official active brand page / LinkedIn / primary website header.
+3. Historical promo videos or demo projects (**lowest authority** — never treat an old video's colors as current brand identity without confirming with the creator!).
+If two brand sources conflict (e.g., spelling or logo colors), flag the conflict explicitly before Gate 02.
 
-After each answer, update the creative angle out loud (*"That changes it—we open on the doubt, not the shop"*), then ask at most 1–2 follow-up questions.
+**Creator Review Language & Dual-Format Sequencing:**
+- Confirm or match the creator's preferred **review language** (e.g., concise Tamil/Tanglish story beats in chat even if an English LinkedIn cut is also planned).
+- When the creator wants **multiple formats/languages** (e.g., WhatsApp 9:16 Tamil + LinkedIn 16:9 English), warn honestly about generator quota multiplication and default to **Primary Film first (end-to-end) → Secondary Variant second** (or shared multi-shot coverage) so quota delivers **1 finished film** instead of stalling at 40% of two.
 
 ---
 
 ## 2. Live Niche Research Protocol
 
-Before dispatching pitches on a new brief (when web/browsing is allowed), research real ads in the **same niche, region, language, and channel**. Inspect 6–10 real examples where accessible.
-
-Log each inspected example concisely:
-- **0–3s hook:** exact opening image or sound that stops attention
-- **Structure:** e.g. problem → turn → proof → offer, or comedy sketch → punchline
-- **Proof device:** live demo, customer verdict, before/after, crowd, price, or contrast
-- **Sound & register:** dialect/Tanglish/formality, dialogue vs VO vs SFX/jingle vs silence
-- **End hold:** how long brand, offer, and phone/QR stay readable
-
-**Label every source honestly:** mark as **watched** (actually viewed) or **read** (article/case study). Never present a written description as an observed edit. Do not leak client secrets into search queries.
-
-### Channel Defaults & Clichés to Watch
-- **Tamil local TV:** Family/elder validation, sharp colloquial Tamil/Tanglish comedy, signature sound/jingle, offer & phone number held ≥3s readable from a sofa. *Cliché:* generic slow-motion family laughing around a table.
-- **Reels / Shorts:** Human face or physical motion in second 1, native 9:16, legible muted with synced captions, creator-native feel. *Cliché:* "Wait for it…" text + mismatched trending audio.
-- **B2B / Software explainers:** Show the real painful workflow on screen, punch in on the click/receipt that fixes it, end on one real proof moment. *Cliché:* floating 3D device mockups, icon grids, stock handshakes.
-
-**Research output (keep it sharp):** Share **2 patterns to borrow** (and how they apply here), **1 overused cliché to avoid**, and **1 ownable gap**—with direct source links. Pass the exact same verified summary to every Gate 02 pitch author.
+Research 6–10 real ads in the **same niche, region, language, and channel** before dispatching pitches. Log per ad: `0–3s hook`, `structure`, `proof device`, `sound & register`, `end hold`.
+- Label every source honestly: **watched** (actually viewed) vs **read** (article/case study). Never leak client secrets into search queries.
+- **Channel defaults:**
+  - *Tamil local TV / WhatsApp:* Colloquial local dialect, authentic everyday people, sharp sound hook, offer & contact held ≥3s. *Cliché:* slow-motion stock family laughing.
+  - *Reels / Shorts:* Face or physical motion in second 1, legible muted with synced captions, native 9:16. *Cliché:* "Wait for it…" + mismatched trending audio.
+  - *B2B / Software:* Real painful workflow → crisp click/proof moment → concrete outcome. *Cliché:* floating 3D device mockups, icon grids, stock handshakes.
+- Deliver only: **2 patterns to borrow**, **1 cliché to skip**, and **1 ownable gap** with source links. Pass the identical digest to every Gate 02 pitch author.
 
 ---
 
 ## 3. Judging Competing Treatments (Gate 02)
 
-Evaluate every model's original pitch on five axes. A failed kill test disqualifies or sends the pitch back to its author for revision.
+Score every original pitch on five kill tests (a failed test sends the pitch back to its author):
+- **Hook:** Stops a thumb muted at frame 1, or pulls TV eyes off a phone in 3s?
+- **Human tension:** Clear "who wants what, and what's in the way" in one sentence?
+- **Visual proof (Competitor Swap Test):** Put a rival's logo on it—if the ad still works unchanged, it fails.
+- **AI shootability:** Keep critical-path hard shots (close-up fingers manipulating tiny objects, legible moving text, >2 people touching) to ≤2 per film; otherwise simplify or use diegetic inserts.
+- **Cultural authenticity:** Would a local viewer from that town wince at dialect, wardrobe, home/shop interior, or natural skin tone?
 
-| Axis | Kill Test |
-|---|---|
-| **Hook** | Muted, does frame 1 stop a thumb? On TV, does it pull eyes off a phone in 3 seconds? |
-| **Human tension** | Can you state "who wants what, and what is in the way" in one sentence? |
-| **Visual proof** | Does the product/service *do* something visible on camera? **Competitor swap test:** swap in a rival's logo—if the ad still works unchanged, it fails. |
-| **AI shootability** | Count critical-path hard shots (hands handling small objects, legible labels, >2 people touching, crowds, long complex motion). >2 hard shots means simplify, composite real packshots, or shoot real inserts. |
-| **Cultural authenticity** | Would a native viewer from that town wince at the dialect, wardrobe, home interior, props, or accurate skin tone? |
-
-Present all qualified originals fairly with links and one recommendation. Never invent a competing director pitch or silently merge ideas unless the creator asks one chosen author to adopt a specific beat.
+**Diversity check:** If competing models converge on the same central prop/hook, send the secondary duplicate(s) back *in place* for a genuinely distinct concept before presenting. Never add an unsolicited director story or silent hybrid.
 
 ---
 
-## 4. High-Craft AI Filmmaking Playbook (Gates 03–04)
+## 4. Human Dialogue Test (Gate 03 Table-Read)
 
-Apply these tool-agnostic craft principles across coding-agent image generation, Muse Video 2, and Google Flow:
+Before showing any dialogue screenplay to the creator, run the **2-model Writers' Room Table-Read** ([bb.md](bb.md#3-gate-03--mandatory-writers-room-table-read)) against four tests:
+1. **No-camera test:** Would a real person say this line if no camera were in the room?
+2. **No demo-speak:** Does the listener *already know* what the speaker is explaining? (Coworkers never explain their own software to each other.)
+3. **Picture-first test:** Can the visual carry the number/fact silently so dialogue only carries human intent?
+4. **Local dialect test:** Does the Tamil/Tanglish/Indian English sound overheard in that town, not translated from English marketing copy?
 
-### Visual Bible (1 page, locked before generating stills)
-- **Format & lenses:** Aspect ratio (`16:9` or `9:16`) + fixed lens vocabulary (`24/35mm` wide space, `50mm` natural human view, `85mm` intimate portrait/reaction).
-- **Motivated light:** Visible real source (window, tube light, shop counter lamp, street daylight), color temperature, and consistent key direction across cuts.
-- **Palette & texture:** 3 world colors + brand accent; photographic skin texture, natural film grain, realistic optical depth of field.
-- **Banned looks:** No plastic beauty-filter skin, no random teal-and-orange, no unmotivated lens flares, no fake glowing UI overlays.
-
-### Identity & World Consistency (Zero Drift)
-- **One actor per character sheet, always:** Putting two actors in one sheet causes face/age/skin blending in video models. Lock front, 3/4, profile, and full-body views on flat neutral studio grey with even light and exact wardrobe. Version clearly (`CAST_A_Meena_v1`).
-- **Anchor real regional detail:** Spell out exact age, accurate South Indian / regional skin tones (never lightened), hair parting, jewellery, clothing fabric, and authentic everyday set details (steel tumblers, wall calendar, counter textures).
-- **Protect real logos & labels:** Never ask a video generator to invent readable packaging text or logos. Use the real packshot as a clean prop plate, composite real UI/labels cleanly in edit, or keep labels out of critical focus until a clean hero insert.
-- **Re-anchor every shot to master sheets:** Never feed a flawed generated video frame back as a reference—drift compounds with every generation.
-
-### Contact-Sheet Storyboard → Clean Keyframes
-- Generate a **2×2 or 3×3 storyboard contact sheet** per sequence first to check shot-size variety (WS → MS → MCU → insert), 180° screen direction, eyeline matches, and whether the proof shot lands.
-- **Never animate a cropped cell from a storyboard grid.** Once approved, generate dedicated full-resolution, full-bleed Start/End keyframes in the exact delivery aspect ratio.
-
-### Motivated Camera & Physical-Verb Direction
-A floating camera with nothing happening is instant AI slop. Specify **one physical action + one motivated camera move** per shot (3–8s):
-
-| Camera Move | Emotional Signal |
+| Robotic Demo-Speak (Kill) | Human Dialogue (Keep) |
 |---|---|
-| Slow push-in | Realization, focus, rising tension |
-| Locked-off static | Comedy timing, stillness, feeling stuck |
-| Subtle handheld | Urgency, human closeness, documentary truth |
-| Low angle | Authority, stature, pride |
-| Overhead / top-down | Craft process, food, product ritual |
-| Rack focus | Attention shifting from problem to proof |
-| Slow lateral track | Revealing space, passage of time |
+| *"That comes to eight hundred and fifty rupees."* | *"Does that include the visit?"* |
+| *"SAGO has organised all 46 service calls by area."* | *"பி டீம் இப்ப எங்க இருக்காங்க?"* |
 
-**Prompt with physical verbs, never abstract emotions:**
-- Good: *"She exhales, sets the steel tumbler down on the counter, glances toward the door."*
-- Bad: *"She feels relieved and then smiles happily and walks away."* (Never chain actions with *"and then"*—split into a second shot.)
-- Give the background one tiny lived-in motion (ceiling fan turning, distant scooter passing) so the world breathes.
+**Explicit Soundtrack Declaration:** Every screenplay presented for approval MUST state the soundtrack decision in one visible line (e.g., *"Music: Google Lyria instrumental planned"* or *"Music: Intentionally score-free — SFX & room tone only"*) so it is never silently omitted.
+
+---
+
+## 5. High-Craft AI Filmmaking & 15s Multi-Shot Craft (Gates 03–04)
+
+### Visual Bible (1 page, locked before stills)
+- **Format & lenses:** Aspect (`16:9`/`9:16`) + fixed focal vocabulary (`24/35mm` wide, `50mm` human eye, `85mm` intimate reaction).
+- **Motivated light & palette:** Real practical light source (window, tube light, desk lamp), consistent key direction, 3 world colors + restrained brand accent, natural skin pores/grain, zero glossy plastic filter.
+
+### Identity, World & Diegetic Proof Inserts
+- **One actor per sheet, always:** Never put two actors in one reference sheet (causes face/age blending). Build 3-panel turnaround sheets **only for 1–2 recurring hero leads**; use single clean plates (`ing_char_*`) for brief supporting faces.
+- **Diegetic Product / UI Inserts (solve the raw-screenshot clash):** Raw website screenshots often look pasted-on next to warm live-action footage. Decide at Gate 03 whether proof shots use:
+  - *(a) Real screen recording* (for clean SaaS demos), OR
+  - *(b) Diegetic Cinematic Inserts* — restyled to match the scene's wood/hand/lighting with **exact verified numbers/facts** and a subtle corner `"For illustration only"` label, validated with **1 sample insert in Pass 4A** before generating the rest.
+- **Re-anchor to masters:** Never feed a flawed generated video frame back as a reference.
+
+### Motivated Camera & 15s Multi-Shot Directing
+Specify **one physical verb + one motivated camera move** per shot beat (`Push-in` = realization; `Locked-off static` = comedy/stillness; `Subtle handheld` = urgency; `Low angle` = stature; `Overhead` = craft ritual; `Rack focus` = attention shift; `Slow track` = space/time). Never chain *"and then"* inside one beat.
+
+**Multi-Shot Packing Discipline (10–15s clips on Muse Video 2 or Flow Omni 1.2 Flash):**
+- Pack **3–4 related beats of ONE location/scene** into a single **10–15s timecoded prompt** (`0–4s: ... 4–9s: Hard cut to ... 9–15s: Cut to ...`), giving complex physical beats **4–5 seconds** each so the editor gets rich coverage to trim cleanly in Gate 06.
+- **Repeat anchor tokens in EVERY timestamp block** (`@Image1` / `@char` + immutable hair/wardrobe string) — never assume the model remembers block 1 during block 3.
+- **Guardrails:** Keep **max 1 speaker per 15s clip** (avoid multi-speaker ping-pong lip swaps); avoid complex fast action in the 7–10s "middle collapse" zone; keep intricate 2-person handoffs or macro product physics on dedicated 4–8s hero takes.
 
 ### Directed vs. AI Slop Quick Check
 
 | AI Slop (Reject) | Directed Commercial (Target) |
 |---|---|
-| Centered subject staring straight at camera | Off-axis eyeline, asymmetric framing, negative space |
-| Smooth plastic skin, everything razor-sharp | Real skin pores/texture, deliberate shallow DoF |
-| Flat light from nowhere | Visible motivated light source + consistent shadows |
-| Generic "stock modern family" all smiling | Specific people with believable behavioral contrast |
-| Floating drift camera, vague emotion words | Locked/motivated camera, single physical verb |
-| Garbled AI text or 6-finger product grips | Clean real inserts / composited packshots / natural grip |
+| Centered subject staring at lens, plastic skin | Off-axis eyeline, asymmetric framing, real texture & DoF |
+| Light from nowhere, floating drift camera | Visible motivated light source, locked or purposeful move |
+| Stock smiling family, demo-speak dialogue | Believable human contrast, overheard local speech |
+| Raw pasted web cards over warm film | Diegetic lit phone/paper proof or clean native screen demo |

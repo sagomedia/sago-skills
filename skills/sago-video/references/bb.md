@@ -1,44 +1,42 @@
-# bb Cross-Provider Collaboration & Recovery
+# bb Cross-Provider Collaboration, Fast Visual Delegation & Recovery
 
-Load this reference when entering **Gate 02 (Pitch)** or **Gate 06 (Multi-Agent Section Editing)** inside bb Desktop. Every lead provider (Codex, Antigravity/Gemini, Claude) follows this exact CLI workflow.
+Load this reference when entering **Gate 02 (Pitch)**, **Gate 03 (Table-Read)**, **Gate 04 (Antigravity Fast Visuals)**, or **Gate 06 (Section Editing)** inside bb Desktop. Every lead provider (Codex, Antigravity/Gemini, Claude) uses these exact CLI commands.
 
-Outside bb Desktop, use the host's native persistent collaborators if supported; if unavailable, disclose the gap honestly and never simulate competing models.
+Outside bb Desktop, use persistent native collaborators where supported and disclose gaps honestly; never simulate competing models.
 
 ---
 
 ## 1. Discover Live Models Across All Providers
 
-Run from the current director thread (`BB_PROJECT_ID`, `BB_ENVIRONMENT_ID`, `BB_THREAD_ID`):
+Run from the director thread (`BB_PROJECT_ID`, `BB_ENVIRONMENT_ID`, `BB_THREAD_ID`):
 
 ```bash
 bb status --json
 bb provider list --environment "$BB_ENVIRONMENT_ID" --json
 ```
 
-For each provider with `"available": true`, fetch its live catalog (never pass `--project` and `--environment` together on `bb provider models`):
+For each `"available": true` provider, query its catalog (never combine `--project` and `--environment` on `bb provider models`):
 
 ```bash
 bb provider models "$PROVIDER" --environment "$BB_ENVIRONMENT_ID" --json
 ```
 
-### Team Selection Rules
-1. Pick the **strongest suitable model per distinct creative model family** (e.g., today on a typical host: `codex` → `gpt-6.3-astra`, `acp-antigravity` → `gemini-4-neon` and `claude-opus-5-5`).
-2. **Deduplicate alternate routes** to the same underlying model across providers (prefer the direct provider route).
-3. Treat Astra, Neon, and Opus as current examples, never hardcoded requirements — adapt dynamically as stronger models appear.
-4. Check each model's `supportedReasoningEfforts` before passing `--reasoning-level`; omit the flag if unsupported.
-5. Even when the lead director runs Astra (or Neon), spawn a **separate independent child thread** for that family so all pitches start clean.
-6. Respect any explicit model list requested by the creator. Report any unavailable model honestly; never invent its pitch.
+### Selection Rules
+1. Pick one strongest suitable model per **distinct creative model family** (e.g., `codex` → `gpt-6.3-astra`, `acp-antigravity` → `gemini-4-neon` and `claude-opus-5-5`).
+2. **Deduplicate alternate routes** to the same underlying model; prefer direct routes.
+3. Treat current model names as examples—adapt dynamically as stronger models appear.
+4. Check `supportedReasoningEfforts` before passing `--reasoning-level`; omit if unsupported.
+5. Spawn an independent child even for the lead's own family so every pitch starts clean.
+6. Respect explicit creator model choices; report unavailable models honestly.
 
 ---
 
 ## 2. Gate 02 — Visible Idea Round (Pitch)
 
-Write one immutable, sanitized `idea-brief.md` (client offer, viewer tension, verified facts, live niche research links & watched/read labels, constraints, open creative space — zero private client data or credentials).
+Write one immutable, sanitized `idea-brief.md` (verified brand identity, viewer tension, live research with watched/read labels, constraints, open creative space). Include the author assignment:
+> Work independently on the concept only. Propose one original shootable commercial: title, 0–3s hook & first sound/line, emotional turn, visible proof, ending, speech mode, hardest shot to test cheaply, and one honest trade-off. Do not generate assets, edit files, or spawn subagents.
 
-Append the identical author assignment to `idea-brief.md`:
-> You are an independent commercial director. Work only on the concept. Propose one original shootable commercial: title, 0–3s opening action & first sound/line, emotional turn, visible proof, ending, speech mode (on-camera, off-screen, VO, or visual+SFX), hardest shot to test cheaply, and one honest trade-off. Do not generate assets, edit files, or spawn subagents.
-
-Spawn **all selected authors in parallel** before waiting:
+Spawn all selected authors **in parallel**:
 
 ```bash
 bb thread spawn \
@@ -55,65 +53,58 @@ bb thread spawn \
   --json
 ```
 
-Record each returned thread `.id`, provider, model, and version in `production.json` immediately.
+Record each thread `.id`, provider, model, and version in `production.json` immediately. Wait (`bb thread wait "$CHILD" --timeout 5m --json`), verify (`bb thread show`, `bb thread output`), and check for **convergence**: if two pitches share the same premise/hook, send the weaker duplicate back *in place* (`bb thread tell --mode queue`) for a genuinely distinct concept before presenting.
 
-### Collect, Verify & Present
-```bash
-bb thread wait "$CHILD_ID" --timeout 5m --json
-bb thread show "$CHILD_ID" --json
-bb thread output "$CHILD_ID" --json
-```
-Verify `providerId`, `executionOptions.model`, `visibility == "visible"`, completed status, and non-empty response. Judge each pitch against the kill tests in [craft.md](craft.md#3-judging-competing-treatments).
+Present concise attributed summaries in the creator's `review_language` with `@thread:thr_…` links + 1-sentence recommendation. **No extra director story. No silent blend. END THE TURN.**
 
-Present a concise, attributed comparison in the main thread:
-- **1. Model — Title:** 1–2 sentences on opening, visible proof, and honest trade-off + `@thread:thr_…`
-- Repeat for each qualified original.
-- **Recommendation:** 1 sentence on which pitch best answers the brief and why.
-
-**Never invent a director story. Never silently blend ideas. END THE TURN for the creator's choice.**
+### In-Place Revisions
+Before revising any child thread, read `bb thread log "$CHILD_ID" --all --format json` (preserving any direct creator comments), then send the targeted revision **only to that child** via `bb thread tell "$CHILD_ID" --mode queue --message-file "$REV_FILE" --json`.
 
 ---
 
-## 3. Revise an Idea In Place (Same Child Thread)
+## 3. Gate 03 — Mandatory Writers' Room Table-Read
 
-When the creator asks to change one model's idea (e.g., *"keep Neon's ending, change the hook"*):
-1. Inspect the child first so you don't overwrite direct comments the creator left inside that thread:
-   ```bash
-   bb thread log "$CHILD_ID" --all --format json
-   ```
-2. Write a short revision note specifying: exact requested change, protected beats to keep intact, and pass criteria.
-3. Send **only to that original child thread**:
-   ```bash
-   bb thread tell "$CHILD_ID" --mode queue --message-file "$REVISION_FILE" --json
-   bb thread wait "$CHILD_ID" --timeout 5m --json
-   bb thread output "$CHILD_ID" --json
-   ```
-4. Increment that idea's version in `production.json`, summarize **only what changed** with the same `@thread:thr_…` link, and **STOP** for confirmation.
+For any **dialogue-led** film, never present a solo first-draft screenplay directly to the creator. After drafting v1:
+1. Send the draft scenes + lines to **2 existing visible story threads** (preferring the winning concept's author + 1 independent critic) via `bb thread tell --mode queue` with one focused brief:
+   > Table-read only (no file edits). Flag (1) any "demo-speak" where characters explain a product to people who already know it, (2) stiff/textbook regional dialogue (e.g., unnatural Tamil/Tanglish), (3) lines the picture can carry silently, and (4) missing required spoken brand name. Return sharp replacement lines.
+2. Rewrite weak beats, record the reviewer thread IDs & revision in `production.json` (`screenplay.table_read_reviewers`), compute the screenplay SHA-256 hash, and present the polished script in the creator's `review_language` directly in chat.
 
 ---
 
-## 4. Gate 06 — Dedicated Visible Section Editors
+## 4. Gate 04 — Fast Antigravity Visuals Delegation (When Lead ≠ Antigravity)
 
-Keep story threads separate from editing work. For a divisible edit with team authorization, spawn dedicated visible editing children under this parent (currently favoring **Astra 6.3** and **Neon**; reassess future models by verified footage cuts):
+Codex image generation takes ~90 seconds per image; **Antigravity (`acp-antigravity` / Nano Banana `image-generator`) runs 4–6× faster** with strong multi-reference consistency.
+
+- **If this lead runs on Antigravity:** Generate Gate 04 images directly in parallel batches.
+- **If this lead runs on Codex (or Claude) inside bb Desktop and `acp-antigravity` is available:** Spawn ONE dedicated visible child thread (`"$FILM · Antigravity · Visuals"`) on `--provider acp-antigravity` (e.g., `gemini-4-neon` or fastest available Antigravity model) with `--permission-mode accept-edits` (or `auto`), passing:
+  - Visual Bible + exact cast/set/prop/insert/keyframe specs for the current pass (**4A Look** first, then **4B/4C** after check-in via `bb thread tell`)
+  - Exact target folder inside the shared workspace and exact filenames
+  - Strict rule: **max 1 roll per rough blocking board**, zero PDFs, return exact saved paths + any visual issues spotted.
+- Only fall back to Codex image generation if `acp-antigravity` is unavailable or explicitly requested.
+
+---
+
+## 5. Gate 06 — Dedicated Visible Section Editors
+
+Keep story and visuals threads separate from editing. For a divisible edit with team authorization, spawn dedicated visible section-editor children under this parent (favoring **Astra 6.3** and **Neon** today; reassess future models by verified cuts):
 
 ```text
 Director (parent)
 ├── Film · Astra · Story
 ├── Film · Neon · Story
 ├── Film · Opus · Story
+├── Film · Antigravity · Visuals      (when lead is non-Antigravity)
 ├── Film · Astra · Edit · Opening
 └── Film · Neon · Edit · Proof
 ```
 
-Each section editor receives an isolated brief (see [editing.md](editing.md#4-section-editor-assignment-contract)): exclusive timeline range `[in, out)`, handles, exact accepted footage paths, neighbouring join context, private output folder, and playable H.264/WAV deliverable requirement. Never overwrite sources or another editor's folder.
-
-Inspect every returned section with `scripts/inspect_media.py --verify --qa-sheet` and watch/listen with both neighbouring joins. Send timecoded P1/P2 fixes back to **that same editor thread** via `bb thread tell --mode queue`. **Never show unjudged cuts to the creator.**
+Inspect every returned render via `inspect_media.py --verify --levels --qa-sheet` + watch/listen with neighbouring joins. Send timecoded P1/P2 notes back to that same editor via `bb thread tell --mode queue`. **Never show unjudged cuts.**
 
 ---
 
-## 5. Recovery Without Duplicating Threads
+## 6. Recovery Without Duplicating Threads
 
-Before retrying after an interruption or timeout, reconcile live children against `production.json`:
+Before retrying after any restart or timeout, reconcile live children with `production.json`:
 
 ```bash
 bb thread list \
@@ -123,4 +114,4 @@ bb thread list \
   --include-hidden --json
 ```
 
-Inspect `bb thread show` and `bb thread log` on any existing child before spawning or resending. Re-attach existing verified children to `production.json` instead of duplicating threads.
+Inspect `bb thread show` and `bb thread log` before spawning or resending; re-attach verified children instead of creating duplicates.

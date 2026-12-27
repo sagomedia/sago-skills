@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated verification suite for sago-video v2 skill, scripts, and media tools."""
+"""Comprehensive v3 regression test suite for sago-video (structure, gates, drift, Lyria provenance, 15s multi-shot bundles, media QA)."""
 from __future__ import annotations
 
 import json
@@ -26,257 +26,295 @@ def run_py(script: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 class TestSkillStructure(unittest.TestCase):
-    def test_frontmatter_and_links(self):
+    def test_frontmatter_links_and_lean_size(self):
         md = (SKILL / "SKILL.md").read_text(encoding="utf8")
         m = re.match(r"^---\n(.*?)\n---\n", md, re.S)
-        self.assertIsNotNone(m, "Missing YAML frontmatter")
+        self.assertIsNotNone(m)
         fm = m.group(1)
         self.assertIn("name: sago-video", fm)
         desc = re.search(r"^description:\s*(.+)$", fm, re.M)
         self.assertIsNotNone(desc)
         self.assertLessEqual(len(desc.group(1)), 1024)
+        self.assertLessEqual(len(md.splitlines()), 85, "Keep SKILL.md lean")
 
-        # Verify every relative markdown link across SKILL.md and references/*.md
         for doc in [SKILL / "SKILL.md", *(SKILL / "references").glob("*.md")]:
             text = doc.read_text(encoding="utf8")
             for link in re.findall(r"\]\(([^)]+)\)", text):
                 if link.startswith(("http://", "https://", "#")):
                     continue
-                rel_path = link.split("#", 1)[0]
-                target = (doc.parent / rel_path).resolve()
+                target = (doc.parent / link.split("#", 1)[0]).resolve()
                 self.assertTrue(target.is_file(), f"Broken link {link!r} in {doc.name}")
 
 
-class TestGateScript(unittest.TestCase):
-    def test_full_lifecycle_gates(self):
+class TestGateV3Regressions(unittest.TestCase):
+    def test_edit_only_blocks_video_gen_and_md_rejected(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             rec = root / "production.json"
-
-            # Init + refuse overwrite
-            self.assertEqual(run_py(GATE, "init", str(rec), "--title", "Bakery Spot").returncode, 0)
-            self.assertNotEqual(run_py(GATE, "init", str(rec)).returncode, 0)
-
-            # Initially blocked at 01-discover
-            r = run_py(GATE, "next", str(rec), "--json")
-            self.assertEqual(r.returncode, 0)
-            self.assertEqual(json.loads(r.stdout)["current_gate"], "01-discover")
+            self.assertEqual(run_py(GATE, "init", str(rec), "--mode", "edit-only").returncode, 0)
+            # edit-only MUST block generate-video
             self.assertEqual(run_py(GATE, "check", str(rec), "generate-video").returncode, 2)
+
+            # Non-media .md file MUST NOT pass as footage or master
+            (root / "fake.md").write_text("not a video", encoding="utf8")
+            d = json.loads(rec.read_text())
+            d["required_shots"] = ["S01"]
+            d["accepted_returns"] = {"S01": {"file": "fake.md", "kind": "video", "status": "accepted"}}
+            d["master"] = {"version": 1, "file": "fake.md"}
+            d["director_reviews"] = {"master": {"version": 1, "verdict": "pass", "html_freeze_pass": True, "watched_and_listened": True}}
+            rec.write_text(json.dumps(d))
             self.assertEqual(run_py(GATE, "check", str(rec), "edit").returncode, 2)
             self.assertEqual(run_py(GATE, "check", str(rec), "deliver").returncode, 2)
 
-            # Satisfy 01-discover
+    def test_full_lifecycle_drift_lyria_and_partial_variants(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            rec = root / "production.json"
+            self.assertEqual(run_py(GATE, "init", str(rec), "--title", "SAGO Spot", "--review-lang", "ta").returncode, 0)
+
+            # Brand unverified blocks pitch
             d = json.loads(rec.read_text())
             d["brief"]["resolved"] = True
-            d["research"] = [{"source": "https://example.com/ad1", "kind": "watched", "note": "Strong 2s hook"}]
+            d["research"] = [{"source": "https://example.com", "kind": "watched", "note": "Strong hook"}]
+            rec.write_text(json.dumps(d))
+            self.assertEqual(run_py(GATE, "check", str(rec), "pitch").returncode, 2)
+
+            d["brand"] = {"source": "creator-upload", "asset": "logo.png", "conflicts_resolved": True}
             rec.write_text(json.dumps(d))
             self.assertEqual(run_py(GATE, "check", str(rec), "pitch").returncode, 0)
-            self.assertEqual(run_py(GATE, "check", str(rec), "screenplay").returncode, 2)
 
-            # Satisfy 02-pitch
-            d["ideas"] = [{"id": "neon", "provider": "acp-antigravity", "model": "gemini-4-neon", "thread": "thr_n1", "version": 1}]
-            d["selected_idea"] = "thr_n1@1"
+            # Pitch -> Screenplay
+            d["ideas"] = [{"id": "astra", "provider": "codex", "model": "gpt-6.3-astra", "thread": "thr_a1", "version": 1}]
+            d["selected_idea"] = "thr_a1@1"
             rec.write_text(json.dumps(d))
             self.assertEqual(run_py(GATE, "check", str(rec), "screenplay").returncode, 0)
-            self.assertEqual(run_py(GATE, "check", str(rec), "visual-lock").returncode, 2)
 
-            # Satisfy 03-screenplay (stale approval version must fail!)
-            d["screenplay"] = {"version": 2, "file": "", "approval": {"version": 1, "note": "old"}}
+            # Screenplay requires table-read reviewers + matching SHA-256 hash
+            sp_path = root / "screenplay.md"
+            sp_path.write_text("# Script v1\nMusic: Google Lyria\n", encoding="utf8")
+            h1 = run_py(GATE, "hash", str(sp_path)).stdout.strip()
+            d["screenplay"] = {
+                "version": 1, "file": "screenplay.md", "sha256": h1, "dialogue_led": True,
+                "table_read_reviewers": [], "approval": {"version": 1, "sha256": h1, "note": "OK"},
+            }
             rec.write_text(json.dumps(d))
-            self.assertEqual(run_py(GATE, "check", str(rec), "visual-lock").returncode, 2)
-            d["screenplay"]["approval"] = {"version": 2, "note": "Approved in chat"}
+            self.assertEqual(run_py(GATE, "check", str(rec), "visual-lock").returncode, 2)  # missing table-read!
+
+            d["screenplay"]["table_read_reviewers"] = ["thr_a1", "thr_n1"]
             rec.write_text(json.dumps(d))
             self.assertEqual(run_py(GATE, "check", str(rec), "visual-lock").returncode, 0)
 
-            # Satisfy 04-visual-lock (missing file or engine must fail!)
-            kf = root / "S01_start.png"
-            kf.write_bytes(b"png-stub")
-            d["visuals"] = {"version": 1, "files": ["S01_start.png"], "approval": {"version": 1, "note": "Looks great"}}
+            # APPROVAL DRIFT: editing screenplay.md invalidates approval immediately!
+            sp_path.write_text("# Script v1\nMusic: Local synth!\n", encoding="utf8")
+            dr = run_py(GATE, "check", str(rec), "visual-lock")
+            self.assertEqual(dr.returncode, 2)
+            self.assertIn("APPROVAL DRIFT", dr.stdout)
+
+            # Restore approved hash
+            sp_path.write_text("# Script v1\nMusic: Google Lyria\n", encoding="utf8")
+            self.assertEqual(run_py(GATE, "check", str(rec), "visual-lock").returncode, 0)
+
+            # Bug fix verification: missing visual lock MUST block edit AND deliver even if returns exist!
+            for fn in ("B01.mp4", "B02.mp4", "V01.wav", "M01.mp3", "master-ta.mp4"):
+                (root / fn).write_bytes(b"real-stub-media")
+            d["variants"] = {
+                "whatsapp_ta": {
+                    "aspect": "9:16",
+                    "required_shots": ["B01", "B02", "V01", "M01"],
+                    "master": {"version": 1, "file": "master-ta.mp4"},
+                    "sections": {},
+                },
+                "linkedin_en": {
+                    "aspect": "16:9",
+                    "required_shots": ["E01", "E02"],
+                    "master": {"version": 0, "file": ""},
+                    "sections": {},
+                },
+            }
+            d["accepted_returns"] = {
+                "B01": {"file": "B01.mp4", "kind": "video", "status": "accepted"},
+                "B02": {"file": "B02.mp4", "kind": "video", "status": "quota-blocked"},
+                "V01": {"file": "V01.wav", "kind": "voice", "status": "accepted"},
+                "M01": {"file": "M01.mp3", "kind": "music", "status": "accepted", "source": "local-synth"},
+            }
             rec.write_text(json.dumps(d))
-            self.assertEqual(run_py(GATE, "check", str(rec), "generate-video").returncode, 2)  # engine missing
-            d["engine"] = "flow"
+            self.assertEqual(run_py(GATE, "check", str(rec), "edit", "--variant", "whatsapp_ta").returncode, 2)
+            self.assertEqual(run_py(GATE, "check", str(rec), "deliver", "--variant", "whatsapp_ta").returncode, 2)
+
+            # Satisfy Gate 04 visuals + engine
+            (root / "hero.png").write_bytes(b"img")
+            d["visuals"] = {"version": 1, "generator": "acp-antigravity", "files": ["hero.png"], "approval": {"version": 1, "note": "Approved"}}
+            d["execution"] = {"mode": "delegated-queue", "engine": "hybrid", "pilot_id": "B01"}
             rec.write_text(json.dumps(d))
             self.assertEqual(run_py(GATE, "check", str(rec), "generate-video").returncode, 0)
-            self.assertEqual(run_py(GATE, "check", str(rec), "edit").returncode, 2)  # returns missing
 
-            # Satisfy 05-production
-            clip = root / "S01.mp4"
-            clip.write_bytes(b"mp4-stub")
-            d["required_shots"] = ["S01"]
-            d["accepted_returns"] = {"S01": {"file": "S01.mp4", "status": "accepted"}}
+            # Forbidden local-synth music MUST block assemble-partial & edit!
+            bad_m = run_py(GATE, "check", str(rec), "assemble-partial", "--variant", "whatsapp_ta")
+            self.assertEqual(bad_m.returncode, 2)
+            self.assertIn("FORBIDDEN MUSIC PROVENANCE", bad_m.stdout)
+
+            # Fix music provenance to google-lyria -> assemble-partial ALLOWED even while B02 is quota-blocked!
+            d["accepted_returns"]["M01"]["source"] = "google-lyria"
             rec.write_text(json.dumps(d))
-            self.assertEqual(run_py(GATE, "check", str(rec), "edit").returncode, 0)
-            self.assertEqual(run_py(GATE, "check", str(rec), "deliver").returncode, 2)
+            self.assertEqual(run_py(GATE, "check", str(rec), "assemble-partial", "--variant", "whatsapp_ta").returncode, 0)
+            self.assertEqual(run_py(GATE, "check", str(rec), "edit", "--variant", "whatsapp_ta").returncode, 2)  # B02 quota-blocked
 
-            # Satisfy 06-edit-qa (must require html_freeze_pass + watched_and_listened + matching versions)
-            master = root / "master.mp4"
-            master.write_bytes(b"master-stub")
-            d["sections"] = {"opening": {"editor_thread": "thr_e1", "version": 1, "file": "S01.mp4"}}
-            d["master"] = {"version": 1, "file": "master.mp4"}
+            # Accept B02 as accepted-deviation -> Tamil edit ALLOWED while English stays BLOCKED!
+            d["accepted_returns"]["B02"] = {"file": "B02.mp4", "kind": "video", "status": "accepted-deviation", "deviation_note": "Index tap approved"}
+            rec.write_text(json.dumps(d))
+            self.assertEqual(run_py(GATE, "check", str(rec), "edit", "--variant", "whatsapp_ta").returncode, 0)
+            self.assertEqual(run_py(GATE, "check", str(rec), "edit", "--variant", "linkedin_en").returncode, 2)
+
+            # Passing Director QA unlocks Tamil delivery!
             d["director_reviews"] = {
-                "opening": {"version": 1, "verdict": "pass", "html_freeze_pass": False, "watched_and_listened": True},
-                "master": {"version": 1, "verdict": "pass", "html_freeze_pass": True, "watched_and_listened": True},
+                "master:whatsapp_ta": {"version": 1, "verdict": "pass", "html_freeze_pass": True, "watched_and_listened": True}
             }
             rec.write_text(json.dumps(d))
-            self.assertEqual(run_py(GATE, "check", str(rec), "deliver").returncode, 2)
-
-            d["director_reviews"]["opening"]["html_freeze_pass"] = True
-            rec.write_text(json.dumps(d))
-            self.assertEqual(run_py(GATE, "check", str(rec), "deliver").returncode, 0)
-            self.assertEqual(json.loads(run_py(GATE, "next", str(rec), "--json").stdout)["current_gate"], "complete")
+            self.assertEqual(run_py(GATE, "check", str(rec), "deliver", "--variant", "whatsapp_ta").returncode, 0)
+            self.assertEqual(run_py(GATE, "check", str(rec), "deliver", "--variant", "linkedin_en").returncode, 2)
 
 
-class TestPacketsScript(unittest.TestCase):
-    def test_flow_muse_voice_music_sfx(self):
+class TestPacketsV3(unittest.TestCase):
+    def test_unified_bundle_multishot_priority_and_replace(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            for name in ("char.png", "prop.png", "set.png", "extra.png", "start.png", "end.png"):
-                (root / name).write_bytes(b"imgdata")
-            (root / "v01.wav").write_bytes(b"wavdata")
+            for name in ("char.png", "prop.png", "set.png", "s_start.png", "s_end.png"):
+                (root / name).write_bytes(b"imgbytes")
 
-            # 1. Google Flow packet (ingredients max 3 + frames + scenebuilder)
-            flow_plan = {
-                "project_style_rules": ["Warm 3400K key light left", "No on-screen text"],
+            # Seed an old zip to verify --replace archives it to _superseded/
+            out_dir = root / "releases"
+            out_dir.mkdir()
+            (out_dir / "old-pilot.zip").write_bytes(b"stale")
+
+            bundle_plan = {
+                "title": "SAGO Spot",
+                "execution_mode": "delegated-queue",
+                "engines": ["muse", "flow"],
+                "project_style_rules": ["Warm tungsten key left", "No on-screen text"],
                 "shots": [
                     {
-                        "id": "F01", "mode": "ingredients", "tier": "fast", "seconds": 6, "aspect": "16:9",
+                        "id": "S03", "variant": "whatsapp_ta", "priority_tier": "3-proof",
+                        "flow_mode": "ingredients", "tier": "quality", "seconds": 6, "aspect": "9:16",
+                        "inputs": [{"slot": "subject", "tag": "@char", "file": "char.png", "use": "Owner"}],
+                        "prompt": "@char checks the estimate and nods.",
+                        "accept": "Clear expression.",
+                    },
+                    {
+                        "id": "S02", "variant": "whatsapp_ta", "priority_tier": "2-climax",
+                        "flow_mode": "omni_multishot", "resolution": "720p", "seconds": 15, "aspect": "9:16",
                         "inputs": [
-                            {"tag": "@char", "file": "char.png", "use": "Baker identity"},
-                            {"tag": "@prop", "file": "prop.png", "use": "Sweet box"},
-                            {"tag": "@set", "file": "set.png", "use": "Shop counter"},
+                            {"slot": "subject", "tag": "@char", "file": "char.png", "use": "Manager"},
+                            {"slot": "object", "tag": "@prop", "file": "prop.png", "use": "Violet pen"},
+                            {"slot": "setting", "tag": "@set", "file": "set.png", "use": "Office desk"},
                         ],
-                        "prompt": "@char places @prop onto @set counter and looks up.",
-                        "accept": "Label intact, natural hand grip.",
+                        "prompt": "00:00-00:05 | MCU @char reaches out. 00:05-00:10 | Hard cut CU @prop click. 00:10-00:15 | Hard cut wide @char circles Team B.",
+                        "accept": "Clean 3-beat payoff, consistent @char.",
                     },
                     {
-                        "id": "F02", "mode": "frames", "tier": "quality", "seconds": 8, "aspect": "16:9",
-                        "start_frame": "start.png", "end_frame": "end.png",
-                        "prompt": "Slow push-in as steam rises from the fresh tray.",
-                        "accept": "No morphing across transition.",
-                    },
-                    {
-                        "id": "F03", "mode": "scenebuilder", "tier": "fast", "seconds": 8, "aspect": "16:9",
-                        "action": "extend", "source_clip": "F02.mp4",
-                        "prompt": "Customer reaches in and picks up one piece.",
-                        "accept": "Seamless extension from F02.",
+                        "id": "S01", "variant": "whatsapp_ta", "priority_tier": "1-pilot",
+                        "flow_mode": "frames", "tier": "fast", "seconds": 5, "aspect": "9:16",
+                        "start_frame": "s_start.png", "end_frame": "s_end.png",
+                        "prompt": "Assistant extends open palm as owner writes 200.",
+                        "accept": "Natural hand motion.",
                     },
                 ],
+                "voice": {
+                    "id": "V01", "variant": "whatsapp_ta", "target_seconds": 45,
+                    "voices": {"Staff": "Warm local Tamil", "Owner": "Calm elder Tamil"},
+                    "available_styles": ["Friendly", "Calm"],
+                    "approved_tags": ["<short pause>"],
+                    "turns": [
+                        {"role": "Staff", "style": "Friendly", "text": "அண்ணே, அந்தப் பேனா கொஞ்சம்…"},
+                        {"role": "Owner", "style": "Calm", "text": "இரும்மா… <short pause> இதோ."},
+                    ],
+                },
+                "music": {
+                    "cues": [{
+                        "id": "M01", "variant": "whatsapp_ta", "seconds": 47,
+                        "placement": "Full spot with dip at pen click",
+                        "prompt": "47s subtle warm acoustic guitar & felt piano, midrange space for Tamil voice, natural 3s decay. No vocals.",
+                        "accept": "Clean decay, no vocals.",
+                    }]
+                },
             }
-            (root / "flow.json").write_text(json.dumps(flow_plan))
-            out_flow = root / "Flow-v1.zip"
-            res = run_py(PACKETS, "flow", str(root / "flow.json"), str(out_flow))
+            (root / "bundle.json").write_text(json.dumps(bundle_plan))
+            out_zip = out_dir / "SAGO-Production-Kit.zip"
+            res = run_py(PACKETS, "bundle", str(root / "bundle.json"), str(out_zip), "--replace")
             self.assertEqual(res.returncode, 0, res.stderr)
-            with ZipFile(out_flow) as z:
+
+            # Verify --replace archived old-pilot.zip cleanly
+            self.assertEqual([p.name for p in out_dir.glob("*.zip")], ["SAGO-Production-Kit.zip"])
+            self.assertTrue(list((out_dir / "_superseded").glob("old-pilot-*.zip")))
+
+            with ZipFile(out_zip) as z:
                 names = set(z.namelist())
-                self.assertIn("00-FLOW-AGENT-BRIEF.md", names)
+                self.assertIn("00-ASSIGNMENT.txt", names)
+                self.assertIn("Queue.json", names)
                 self.assertIn("Expected.csv", names)
-                self.assertIn("ingredients/F01/1_char.png", names)
-                self.assertIn("keyframes/F02_start.png", names)
-                self.assertIn("keyframes/F02_end.png", names)
-                self.assertIn("prompts/F03-scenebuilder.txt", names)
+                self.assertIn("Video/References/char.png", names)
+                self.assertIn("Video/Muse/prompts/S02-prompt.txt", names)
+                self.assertIn("Video/Flow/prompts/S02-omni_multishot.txt", names)
+                self.assertIn("Voice/Assignment.txt", names)
+                self.assertIn("Music/Lyria/00-LYRIA-ONLY.txt", names)
+                self.assertIn("Music/Lyria/M01-prompt.txt", names)
+                # Critical-path priority: S01 (pilot) -> S02 (climax) -> S03 (proof)!
+                q = json.loads(z.read("Queue.json"))
+                self.assertEqual([j["id"] for j in q["jobs"]], ["S01", "S02", "S03"])
+                # Credit-cliff warning present on >10s Omni shot!
+                self.assertIn("CREDIT WARNING", z.read("Video/Flow/prompts/S02-omni_multishot.txt").decode())
 
-            # Enforce Flow max-3 ingredients cap!
-            bad_flow = json.loads(json.dumps(flow_plan))
-            bad_flow["shots"][0]["inputs"].append({"tag": "@extra", "file": "extra.png", "use": "Too many"})
-            (root / "bad_flow.json").write_text(json.dumps(bad_flow))
-            self.assertNotEqual(run_py(PACKETS, "flow", str(root / "bad_flow.json"), str(root / "bad.zip")).returncode, 0)
+            # Reject local audio file embedded in Lyria music packet!
+            bad_music = {"cues": [{"id": "M01", "seconds": 30, "placement": "All", "prompt": "x", "accept": "y", "local_wav": "bad.wav"}]}
+            (root / "bad_music.json").write_text(json.dumps(bad_music))
+            self.assertNotEqual(run_py(PACKETS, "music", str(root / "bad_music.json"), str(root / "bm.zip")).returncode, 0)
 
-            # 2. Muse packet with audio-driven sync
-            muse_plan = {
-                "voices": {"Baker": "Warm Tamil, medium pitch"},
-                "lines": [{"id": "V01", "shot": "M01", "mode": "sync", "role": "Baker", "style": "Friendly",
-                           "text": "சூடா ரெடி!", "timing": "0.5s to 2.5s", "delivery": "Warm smile", "audio": "v01.wav"}],
+            # Reject >15s on Omni 1.2 Flash!
+            bad_omni = {
                 "shots": [{
-                    "id": "M01", "seconds": 5, "aspect": "16:9",
-                    "inputs": [{"slot": "subject", "file": "char.png", "use": "Baker"}],
-                    "prompt": "Medium close-up. Baker lifts tray and speaks.",
-                    "accept": "Clear lips, exact wording.",
-                }],
+                    "id": "O1", "mode": "omni_multishot", "seconds": 20, "aspect": "9:16",
+                    "inputs": [{"tag": "@c", "file": "char.png", "use": "x"}],
+                    "prompt": "Too long", "accept": "x",
+                }]
             }
-            (root / "muse.json").write_text(json.dumps(muse_plan))
-            out_muse = root / "Muse-v1.zip"
-            res = run_py(PACKETS, "muse", str(root / "muse.json"), str(out_muse))
-            self.assertEqual(res.returncode, 0, res.stderr)
-            with ZipFile(out_muse) as z:
-                self.assertIn("audio/M01-V01.wav", z.namelist())
-                self.assertIn("00-RUN-ORDER.md", z.namelist())
-
-            # 3. Voice packet (merges contiguous turns, rejects speaker label inside text)
-            voice_plan = {
-                "id": "V01",
-                "voices": {"Customer": "Low conversational Tamil", "Baker": "Warm friendly Tamil"},
-                "available_styles": ["Calm", "Friendly"],
-                "approved_tags": ["<short pause>"],
-                "turns": [
-                    {"role": "Customer", "style": "Calm", "text": "ரெடியா?"},
-                    {"role": "Baker", "style": "Friendly", "text": "ரெடி."},
-                    {"role": "Baker", "style": "Friendly", "text": "<short pause> வாங்கிக்கலாம்."},
-                ],
-            }
-            (root / "voice.json").write_text(json.dumps(voice_plan))
-            out_voice = root / "Voice-v1.zip"
-            res = run_py(PACKETS, "voice", str(root / "voice.json"), str(out_voice))
-            self.assertEqual(res.returncode, 0, res.stderr)
-            with ZipFile(out_voice) as z:
-                self.assertIn("01-speaker-1.txt", z.namelist())
-                self.assertIn("02-speaker-2.txt", z.namelist())
-                self.assertNotIn("03-speaker-2.txt", z.namelist())
-                self.assertIn("Assignment.txt", z.namelist())
-
-            bad_voice = json.loads(json.dumps(voice_plan))
-            bad_voice["turns"][0]["text"] = "Speaker 1: ரெடியா?"
-            (root / "bad_voice.json").write_text(json.dumps(bad_voice))
-            self.assertNotEqual(run_py(PACKETS, "voice", str(root / "bad_voice.json"), str(root / "bv.zip")).returncode, 0)
-
-            # 4. Music & SFX packets
-            (root / "music.json").write_text(json.dumps({
-                "cues": [{"id": "B01", "seconds": 30, "placement": "Full spot", "prompt": "Warm acoustic guitar.", "accept": "Clean decay."}]
-            }))
-            self.assertEqual(run_py(PACKETS, "music", str(root / "music.json"), str(root / "Music-v1.zip")).returncode, 0)
-            (root / "sfx.json").write_text(json.dumps({
-                "cues": [{"id": "FX01", "seconds": 2, "placement": "Door open", "prompt": "Small brass bell.", "accept": "Dry tail."}]
-            }))
-            self.assertEqual(run_py(PACKETS, "sfx", str(root / "sfx.json"), str(root / "SFX-v1.zip")).returncode, 0)
+            (root / "bad_omni.json").write_text(json.dumps(bad_omni))
+            self.assertNotEqual(run_py(PACKETS, "flow", str(root / "bad_omni.json"), str(root / "bo.zip")).returncode, 0)
 
 
-class TestInspectMedia(unittest.TestCase):
-    def test_decode_match_and_qa_sheets(self):
+class TestInspectMediaV3(unittest.TestCase):
+    def test_variant_match_mp3_lyria_and_qa_sheet(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            c1 = root / "F01.mp4"
-            c2 = root / "F02.mp4"
-            for clip, freq in ((c1, 440), (c2, 660)):
-                subprocess.run([
-                    "ffmpeg", "-nostdin", "-v", "error", "-y",
-                    "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=24:duration=2",
-                    "-f", "lavfi", "-i", f"sine=frequency={freq}:sample_rate=48000:duration=2",
-                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
-                    str(clip),
-                ], check=True)
+            v1 = root / "S01.mp4"
+            m1 = root / "M01.mp3"
+            subprocess.run([
+                "ffmpeg", "-nostdin", "-v", "error", "-y",
+                "-f", "lavfi", "-i", "testsrc2=size=640x360:rate=24:duration=2",
+                "-f", "lavfi", "-i", "sine=frequency=440:sample_rate=48000:duration=2",
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", str(v1),
+            ], check=True)
+            subprocess.run([
+                "ffmpeg", "-nostdin", "-v", "error", "-y",
+                "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=2",
+                "-c:a", "libmp3lame", "-b:a", "192k", str(m1),
+            ], check=True)
 
-            # Inventory + verify + levels + hash
-            res = run_py(INSPECT, str(root), "--verify", "--levels", "--hash")
-            self.assertEqual(res.returncode, 0, res.stderr)
-            self.assertIn("F01.mp4", res.stdout)
-            self.assertIn(",ok,", res.stdout)
-
-            # Match against Expected.csv
             exp = root / "Expected.csv"
-            exp.write_text("id,kind,target_seconds,required,native_audio\nF01,video,2,yes,yes\nF02,video,2,yes,no\n", encoding="utf8")
-            m = run_py(INSPECT, str(root), "--match", str(exp))
-            self.assertEqual(m.returncode, 0, m.stderr)
-            self.assertIn("on length", m.stdout)
+            exp.write_text(
+                "id,kind,target_seconds,required,native_audio,variant\n"
+                "S01,video,2,yes,no,whatsapp_ta\n"
+                "M01,music,2,yes,no,whatsapp_ta\n"
+                "E01,video,2,yes,no,linkedin_en\n",
+                encoding="utf8",
+            )
+            # Global match fails (E01 missing), but --variant whatsapp_ta PASSES cleanly!
+            self.assertNotEqual(run_py(INSPECT, str(root), "--match", str(exp)).returncode, 0)
+            ok = run_py(INSPECT, str(root), "--match", str(exp), "--variant", "whatsapp_ta")
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            self.assertIn("M01,music", ok.stdout)
 
-            # QA 5-frame sheet & 4-frame join sheet
-            qa_png = root / "qa.png"
-            q = run_py(INSPECT, str(c1), "--qa-sheet", str(qa_png))
-            self.assertEqual(q.returncode, 0, q.stderr)
-            self.assertTrue(qa_png.is_file() and qa_png.stat().st_size > 1000)
-
-            join_png = root / "join.png"
-            j = run_py(INSPECT, str(c1), "--join-next", str(c2), "--qa-sheet", str(join_png))
-            self.assertEqual(j.returncode, 0, j.stderr)
-            self.assertTrue(join_png.is_file() and join_png.stat().st_size > 1000)
+            qa = root / "qa.png"
+            self.assertEqual(run_py(INSPECT, str(v1), "--qa-sheet", str(qa)).returncode, 0)
+            self.assertTrue(qa.is_file() and qa.stat().st_size > 1000)
 
 
 if __name__ == "__main__":

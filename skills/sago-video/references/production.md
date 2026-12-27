@@ -1,122 +1,99 @@
-# Image-First Pipeline, Dual Video Engines (Muse & Google Flow) & Audio
+# Fast Antigravity Visuals, 15s Multi-Shot Engines (Muse & Flow) & Unified Production Bundles
 
-Load this reference at **Gate 03 (Screenplay sound/shot planning)**, **Gate 04 (In-House Visual Lock)**, and **Gate 05 (External Video & Audio Packets)**.
+Load this reference at **Gate 03 (Sound/Shot Budgeting)**, **Gate 04 (Visual Lock)**, and **Gate 05 (Production Handoff)**.
 
 ---
 
-## 1. In-House Image-First Pipeline (Coding Agent → 0 Video Credits)
+## 1. Fast, Budgeted Gate 04 Visual Pipeline (Antigravity First — 0 Video Credits)
 
-The coding agent generates **all visual foundations in-house** (e.g., Antigravity `image-generator` / Nano Banana / Codex image gen) and gets explicit visual approval **before** spending a single Muse or Google Flow credit.
+**Image Engine Rule:** Generate all Gate 04 stills via **Antigravity (`image-generator` / Nano Banana)** (~10–20s/image). If the lead runs on Codex (~90s/image) inside bb Desktop, delegate Gate 04 to a visible Antigravity Visuals child thread ([bb.md](bb.md#4-gate-04--fast-antigravity-visuals-delegation-when-lead--antigravity)).
 
-| Stage | Output Files | Role | Feeds Video Engine? |
+### Three Lean Passes (Target ~10–18 Images Total — Zero Unrequested PDFs)
+
+| Pass | Output | Stop & Cap Rule |
+|---|---|---|
+| **4A — Look Lock** | Hero cast sheet(s) (1–2 leads only; 3-panel neutral grey) + main set + hero prop + **1 sample diegetic UI/proof insert** (if UI meets live-action) | **STOP for quick look check** before generating remaining cast/inserts/boards |
+| **4B — Rough Blocking** | Remaining supporting single plates (`ing_char_*`) + **1 rough 2×2 or 3×3 storyboard grid per sequence** in **primary aspect only** | **MAX 1 generation per blocking grid** (re-roll ONLY if staging is unreadable; never do v2/v3 cosmetic surgery on watches/hands in a disposable grid—never crop grid cells into video!) |
+| **4C — Mode-Specific Anchors** | Clean single-subject `ing_*` plates + dedicated full-res (`16:9`/`9:16`) Start/End keyframes **only where the shot needs them** | Confirm visual lock + execution mode (`delegated-queue` vs `manual-pilot`) + engine |
+
+**Anchor Selection by Shot Type (don't over-generate keyframes):**
+- Ordinary environment/reaction/multi-shot block → Clean isolated `ing_char_*` / `ing_prop_*` / `ing_set_*` plates (`1:1` or `4:3`).
+- Precise hand-to-prop physics or hero opening/climax → Dedicated full-res Start frame (`S##_start.png`).
+- Exact match cut or reveal transition → Dedicated full-res Start + End bookends (`S##_start.png`, `S##_end.png`).
+
+### Prompt Templates (6-Part Image + 3-Panel Hero Cast Sheet)
+- **6-Part Still Prompt:** `(1) Subject & pose` → `(2) Set & spatial anchors` → `(3) Camera/lens/exact aspect/DoF` → `(4) Motivated light & color temp` → `(5) Real skin/fabric material fidelity` → `(6) Clean-plate rule: "Single full-bleed photograph. No text, titles, borders, watermarks, or split panels."`
+- **3-Panel Hero Sheet (1 actor per sheet):** *"Clean 3-panel photographic character sheet on flat `#E6E6E6` studio backdrop, even diffused 5000K softbox light. Same person across all 3 panels: `[exact age, regional features, natural skin tone, hair, build]`. Locked wardrobe: `[garment, color, fabric]`. Left: full-body front standing. Center: MCU 3/4 view, calm expression. Right: strict side profile. Natural skin texture, zero beauty filter, no text/labels/borders."*
+
+---
+
+## 2. 15-Second Multi-Shot Packing & Dual-Engine Matrix (Muse vs. Google Flow)
+
+**Quota-Smart Clip Budget:** Individual generations take ~2 minutes and hit hourly/weekly limits around ~10–15 clips. **Stop generating 16 separate 2–3s micro-clips!** Pack **3–4 related beats of a scene into ONE 10–15s multi-shot generation** (Muse Video 2 or Flow Omni 1.2 Flash), then **cut, trim, and pace cleanly in Gate 06**. Target **4–8 total video generations per 45–60s commercial**, and sequence **Primary Film first** on dual-format campaigns.
+
+| Production Need | Best Engine & Model | Capabilities & Limits | Key Guardrails |
 |---|---|---|---|
-| **1. Cast Lock** | `char_<name>_sheet.png` (3-panel) + `ing_char_<name>.png` (single plate) | Lock face, hair, skin tone, build & wardrobe | Sheet: **NO** (human/image ref). Single plate: **YES** |
-| **2. Prop & Set Lock** | `ing_prop_<name>.png` + `ing_set_<name>.png` | Lock real product geometry/label & empty set lighting | **YES** (clean single-entity plates) |
-| **3. Beat Blocking** | `board_v1.png` (2×2 or 3×3 contact sheet) | Approve framing, eyelines, shot variety & proof | **NO** (never crop/animate grid cells) |
-| **4. Keyframe Lock** | `S01_start.png`, `S01_end.png` | Exact opening/closing anchors in delivery aspect (`16:9`/`9:16`) | **YES** (primary frame anchor) |
+| **10–15s multi-shot scene block (3–4 beats in 1 render)** | **Muse Video 2** (with Muse credits) **OR** **Google Flow → Gemini Omni 1.2 Flash** (when out of Muse credits) | **Muse:** 4–30s, up to 20 images (`@Image1`), 5 video refs, 5 audio clips, native timecoded cuts & audio.<br>**Flow Omni 1.2 Flash:** **3–15s** (1s steps; 10s free, 15s Plus/Pro/Ultra), up to **6–10 image refs** + 3 motion refs, native audio, conversational tweaks, 360p/720p/1080p/4K. | Use explicit timecodes (`0–4s: ... 4–9s: Hard cut to ...`). Repeat `@` tag + hair/wardrobe in **every** block. Max **1 speaker per 15s clip**. Avoid complex fast physics in Omni's 7–10s middle zone. **Watch Omni's credit cliff past 10s** (check live UI counter!). Draft 360p/720p before upscaling. |
+| **Tightly locked 4–8s hero shot, Start→End match cut, or tricky hand physics** | **Google Flow → Veo 3.1** (`Frames to Video` or `Ingredients to Video`) | **4, 6, or 8s** single unbroken shot (won't auto-cut); **Frames to Video** Start+End bookends (Omni caps Start+End at 10s); **Ingredients** max **3 `@` refs**; Veo 3.1 Lite for cheap blockout drafts. | Best when Omni would auto-cut or drift. Non-editable via chat—use Scenebuilder `Extend`/`Jump To` or tighten in-house keyframes. |
+| **Audio-driven lip-sync to verified Gemini TTS WAV** | **Muse Video 2** (image + verified WAV ref) | Drives lip motion directly from approved WAV. | Strict 2-step: verify TTS WAV duration first, then pack Muse shot. |
+| **Conversational multi-shot Flow workspace (closest Flow alternative to Muse Agent)** | **Google Flow → Flow Agent (Agent Mode)** | Plans & manages up to **60s** timelines, pinned **Agent Instructions**, targeted single-shot edits (*"swap shot 3 to wider angle"*), collections, Lyria integration (Deep Thinking / 60s on higher tiers). | **Cannot read local ZIPs directly** — extract & upload clean plates + paste `00-FLOW-AGENT-BRIEF.md` as pinned Agent Instructions. Re-pin rules if long chats dilute style. Watch live credit burn. |
 
-### Gate 04 Pacing & Anti-Loop Discipline
-- **Split large visual passes into fast check-ins:** When a film has >3 characters or dual aspects (`16:9` + `9:16`), finish **Pass 4A (Cast + Prop + Set sheets)** and check in with the creator before drawing boards or keyframes.
-- **No perfectionist loops on rough storyboard grids:** Contact sheets are blocking previews only—cap at **1 generation per board** (re-roll only if framing/story is unreadable; never run v2/v3 surgical edits for tiny hand/watch details on a grid—save pixel precision for final full-res keyframes).
-- **One primary aspect for blocking:** Draw blocking boards in the primary aspect only unless the secondary aspect requires genuinely different staging.
-- **No unrequested PDF lookbooks:** Present direct image links/sheets cleanly so the creator can approve fast.
+### Multi-Shot Timecode Prompt Template (Muse Video 2 & Flow Omni 1.2 Flash)
+```text
+GLOBAL LOOK: [Lighting direction/temp, lens feel, natural grain, zero text overlays, no background music].
+CAST/PROP LOCK: [@Image1 / @char = exact hair + wardrobe; @Image2 / @prop = exact object].
 
-### Universal 6-Part Image Prompt Formula (Plates & Keyframes)
-1. **Subject & Pose:** Locked character/prop identity, posture, hand placement, gaze, micro-expression.
-2. **Environment & Set:** Spatial anchors (e.g., *"teak counter frame-left, brass bell near doorway"*).
-3. **Camera & Framing:** Shot size, lens feel (`35/50/85mm`), height/angle, exact `16:9` or `9:16`, DoF.
-4. **Lighting & Color:** Motivated key direction, color temp (`3400K` warm indoor vs daylight fill), palette.
-5. **Material Fidelity:** Real skin texture, fabric weave, condensation/dust, natural lens character.
-6. **Clean-Plate Rules:** *"Single full-bleed photograph. No text, titles, borders, watermarks, UI overlays, or split panels."*
-
-### 3-Panel Character Sheet Prompt Formula (One Actor Per Sheet)
-> Clean 3-panel photographic character sheet on flat neutral `#E6E6E6` studio backdrop, even diffused 5000K softbox lighting, no cast shadows. Same person across all 3 panels: `[exact age, regional features, accurate skin tone, facial structure, hairstyle, build]`. Locked wardrobe: `[garment, fabric, color, accessories]`. Left panel: full-body front standing neutral pose. Center panel: medium close-up 3/4 view, natural calm expression. Right panel: strict side profile. Natural skin texture, zero beauty filter. No text, no labels, no panel numbers, no borders.
-
-### Dual-Engine Ingredient Contract
-Every file in `ingredients/` must work cleanly in **both** Muse and Google Flow:
-- **One entity per plate:** Separate character (`ing_char_*`), product/prop (`ing_prop_*`), and empty set (`ing_set_*`).
-- **Aspect discipline:** `1:1` or `4:3` centered clean plates for `ing_*`; **exact delivery aspect (`16:9` or `9:16`) full-bleed** for `S##_start.png` / `S##_end.png`.
-- **Visual Lock Checklist (Gate 04 must pass before any video packet):**
-  - [ ] Identity invariance across sheet, single plate, and keyframes
-  - [ ] Wardrobe, prop geometry, and real label integrity locked
-  - [ ] Consistent key-light side and color temperature across cuts
-  - [ ] Eyelines and 180° screen direction match across adjacent shots
-  - [ ] Natural hands/grips, grounded shadows, zero gibberish text/borders
-  - [ ] Motion headroom (start frame leaves space for the scripted movement)
+00:00–00:05 | [Shot size, camera move]: [@char with locked wardrobe] performs ONE clear physical action...
+00:05–00:10 | Hard cut to [different shot size/angle]: [@char with locked wardrobe] performs ONE reaction/action...
+00:10–00:15 | Hard cut to [tight/wide payoff]: [@char with locked wardrobe] completes beat and holds 1.5s clean tail.
+AUDIO: [Dry room tone + specific contact foley, or single-block quoted dialogue; NO background music].
+```
+*(If you want an unbroken single take on Omni 1.2 Flash, explicitly add: `"Single continuous unbroken shot, zero scene cuts."`)*
 
 ---
 
-## 2. Dual Video Engine: Muse Video 2 vs. Google Flow (Veo 3.1)
+## 3. Critical-Path Queue Ordering & One Canonical Bundle (`packets.py bundle`)
 
-Choose the engine by **available credits + shot requirement**. Ask or confirm which engine the creator wants for this wave before packing.
+**Always schedule by narrative criticality—NEVER put the climax last:**
+1. **Priority 1:** Opening Hook / Pilot block (`S01`)
+2. **Priority 2:** Closing Climax / Payoff block (so a quota wall never leaves an ending-less cut!)
+3. **Priority 3:** Core visual proof & hero interactions
+4. **Priority 4:** Supporting reactions / transitions
+5. **Priority 5:** Secondary format/language variant (only after Primary Film is complete!)
 
-| Shot Need / Constraint | Best Engine & Mode | Why | Fallback |
-|---|---|---|---|
-| **Muse credits available + complex multi-ref scene** (>3 refs, or video/audio ref) | **Muse Video 2 / Muse Agent** | Rich multi-modal ingredients (up to 20 images, 5 video refs, 5 audio clips via `@Image` tags), 4–30s, timecoded beats | Split into ≤8s shots in Flow |
-| **Audio-driven lip-sync to verified Gemini TTS WAV** | **Muse Video 2** (image + verified audio ref) | Native audio-visual co-generation synced to supplied voice | Flow Veo 3.1 native speech (only if pilot passes) or off-screen cutaway |
-| **Long continuous single take (10–30s)** | **Muse Video 2** (timecoded prompt) | Single uninterrupted generation | **Flow Scenebuilder → Extend** |
-| **Localized edit to an existing take** | **Muse Video 2** (video ref edit) | Preserves original motion while editing target attribute | **Flow Agent** single-clip chat tweak |
-| **Out of Muse credits — consistent multi-shot ad** | **Google Flow → Flow Agent** | Pinned Project Style Rules, conversational storyboarding, batch variations, single-clip revisions | Manual Flow Ingredients/Frames per shot |
-| **Exact transition, match cut, or product reveal between two locked frames** | **Google Flow → Frames to Video** (Veo 3.1) | Bookends exact `S##_start.png` and `S##_end.png`—tightest spatial control | Muse start/end image refs |
-| **Consistent cast + prop + set (4–8s, no Muse credits)** | **Google Flow → Ingredients to Video** (Veo 3.1) | Locks **max 3 `@` ingredients** (`@char`, `@prop`, `@set`) + native 48kHz audio | Composite Start frame in-house → Frames to Video |
-| **Extend a winning Flow clip or jump to next beat** | **Google Flow → Scenebuilder (`Extend` / `Jump To`)** | Carries motion, lighting, and scene continuity past ~8s | Export clean last frame → new Frames-to-Video shot |
+### Execution Modes (Ask or Confirm Once)
+- **`delegated-queue` (Default when creator uses an external autonomous video agent):** Package **ONE canonical ZIP** with `00-ASSIGNMENT.txt` + `Queue.json` + resume ledger. The external agent generates Priority #1, self-inspects against pass criteria, logs fixes, and continues autonomously in **quota-safe batches of 4–6** (stopping cleanly on quota limits with `STATUS.md`).
+- **`manual-pilot` (Opt-in when creator clicks manually in the UI):** Ship Priority #1 first, wait for MP4 inspection, then release the rest.
 
-### Credit-Saving Discipline (Mandatory)
-1. **Wave 1 Hardest-Shot Pilot:** Always ship **1 highest-risk shot first** (lip-sync, hero hand-product interaction, or main character anchor). Inspect the returned clip by eye/ear before releasing Wave 2.
-2. **Fast before Quality / Short before Long:** In Google Flow, validate motion, physics, and Tamil/speech clarity on **Veo 3.1 Fast** first; upgrade to **Veo 3.1 Quality** only after the prompt proves out.
-3. **Max 2 rolls before pivoting:** If a shot fails the same physical defect twice, stop re-rolling—tighten the in-house Start/End keyframes or switch mode (e.g., Ingredients → Frames-to-Video, or on-camera line → reaction cutaway).
-
-### Live UI Verification Gate
-Platform limits shift. Before promising a batch, confirm live on the active UI:
-- **Muse:** Current per-shot slot caps, exact tag syntax (`@Image1` vs upload order), audio-driven WAV upload support, duration limits, and Tamil speech quality on Wave 1 pilot.
-- **Google Flow:** Strict max-3 `@` ingredient cap, whether Frames-to-Video and Ingredients-to-Video can combine, `9:16` vertical availability across Fast/Quality/Scenebuilder, native audio toggle, and Tamil pronunciation on pilot.
-- **Google AI Studio:** Active model (Gemini 3.8 Flash TTS), available Style presets, Expression tags, and selectable voices via filters.
-
----
-
-## 3. Packaging Commands (`scripts/packets.py`)
-
-Use `scripts/packets.py` to produce clean, verified ZIPs offline (never invokes any paid generator):
+### Packaging Commands (Zero 19-ZIP Sprawl!)
+Use **`packets.py bundle --replace`** as the default Gate 05 handoff—it packs **Video (Muse and/or Flow) + shared References + Voice (AI Studio TTS) + Music (Google Lyria prompts ONLY) + optional hero SFX + `Queue.json` + `Expected.csv`** into **ONE canonical ZIP** and moves any superseded ZIPs into `_superseded/`:
 
 ```bash
-python3 "$SKILL_DIR/scripts/packets.py" muse  plan.json Muse-v1.zip
-python3 "$SKILL_DIR/scripts/packets.py" flow  plan.json Flow-v1.zip
-python3 "$SKILL_DIR/scripts/packets.py" voice plan.json Voice-v1.zip
-python3 "$SKILL_DIR/scripts/packets.py" music plan.json Music-v1.zip
-python3 "$SKILL_DIR/scripts/packets.py" sfx   plan.json Effects-v1.zip
+python3 "$SKILL_DIR/scripts/packets.py" bundle plan.json Production-Kit.zip --replace
 ```
 
-### Packet JSON Shapes
-- **`muse`:** `shots[]` with `id`, `seconds`, `aspect`, `prompt`, `accept`, optional `required`, and one of `source`, `text_only: true`, or `inputs: [{slot, file, use}]` (`subject|object|setting|first|last|clip`) + optional linked `lines[]`.
-- **`flow`:** Optional `project_style_rules` (writes copy-paste `00-FLOW-AGENT-BRIEF.md`), plus `shots[]` with `id`, `mode` (`ingredients|frames|scenebuilder|text`), `tier` (`fast|quality`), `seconds`, `aspect`, `prompt`, `accept`, and inputs:
-  - `mode: "ingredients"` → `inputs[]` (**enforced max 3** images with `tag` e.g. `@char`, `file`, `use`)
-  - `mode: "frames"` → `start_frame` and/or `end_frame`
-  - `mode: "scenebuilder"` → `action` (`extend|jump_to`) + `source_clip` (optional filename note)
-- **`voice`:** `voices` dict + `turns[]` (or linked `lines[]` with `mode != native`), `available_styles`, `approved_tags`. Outputs `Assignment.txt` (complete inline browser-agent copy), numbered speech-only `.txt` files, `Blocks.json`, and `Expected.csv`.
-- **`music` / `sfx`:** `cues[]` with `id`, `seconds`, `placement`, `prompt`, `accept`.
+Individual modality packers remain available for standalone requests (`muse`, `flow`, `voice`, `music`, `sfx`). Flow modes supported in `packets.py`: `omni_multishot` (3–15s, up to 10 image refs, `resolution: 360p|720p|1080p|4k`), `flow_agent`, `ingredients` (Veo 3.1, enforced max 3 refs), `frames` (Start/End bookends, max 10s), `scenebuilder`, `text`.
 
 ---
 
-## 4. Speech, Voice, Music & SFX Routing
+## 4. Speech, Google AI Studio TTS, Google Lyria & SFX
 
-Assign **one audio master per shot** at Gate 03. Never generate duplicate speech tracks.
+Assign **one audio master per shot** at Gate 03. Never generate duplicate speech.
 
-| Mode | When to Use | Order & Prompt Rule |
-|---|---|---|
-| **Native synced speech** | Short natural line on camera & pilot passes voice/language test | 1-step: include exact line + *"clean dry voice, subtle room tone, no music"* in Muse/Flow prompt. **Skip TTS.** |
-| **Audio-driven lip-sync** | Exact voice lock, brand pronunciation, or Tamil precision on camera | **Strict 2-step:** (1) Generate & verify Gemini TTS WAV first → (2) Attach exact WAV to Muse lip-sync packet. |
-| **Off-screen / Narration** | Reaction shots, cutaways, motivated narrator (never describe the picture) | Generate Gemini TTS first so shot lengths match real speech. Video prompt: *"mouth closed / listening / no speech"*. |
-| **Visual-only + Foley + Music** | Muted-friendly Reels, rituals, visual punchlines | Omit Voice packet. Video prompt: *"no speech, no music"*. Layer dry SFX, room tone, and optional Lyria 4 in edit. |
+| Speech Mode | Order & Prompt Rule |
+|---|---|
+| **Native synced speech** | Put exact quoted line in 1 designated timestamp block + *"clean dry voice, subtle room tone, no music"*. Skip TTS. (Pilot Tamil pronunciation first!) |
+| **Audio-driven lip-sync** | **Strict 2-step:** Verified Gemini TTS WAV first → attach WAV to Muse packet. |
+| **Off-screen / Narration** | Generate Gemini TTS first so edit timings fit real speech. Video prompt: *"mouth closed / listening / no speech"*. |
+| **Visual-only + Foley + Music** | Omit Voice packet. Video prompt: *"no speech, no music"*. Layer dry foley + optional Lyria in edit. |
 
-### Google AI Studio Gemini 3.8 Flash TTS Rules (Verified Browser Workflow)
-When preparing `Assignment.txt` or guiding a browser agent on `aistudio.google.com/generate-speech`:
-1. **Inspect read-only first:** Confirm model, temperature (leave unchanged, default 1), voice filters, Style presets, and Expression picker before changing anything.
-2. **Strict Speaker 1 / Speaker 2 alternation:** First character to speak = Speaker 1. One block per speaker turn; merge consecutive same-speaker lines with line breaks. Never leave an empty block (disables Run). Max 2 distinct speakers per run; split larger casts into separate runs.
-3. **Never put directions in speech boxes:** Only verbatim dialogue + verified inline `<tag>` expressions (`<short pause>`, `<long pause>`, `<emphasis>` — no bracket notes, no speaker labels, no invented tags).
-4. **Filter by requirement, never search by voice name:** Catalog names can be paid-locked. Filter by Style/Pitch/Gender/Use case; relax one filter at a time (e.g., drop Language when Tamil/English-IN isn't listed—preset voices still read Tamil). Never trigger paid Voice Design or Remix unless requested.
-5. **Style preset on every block:** Map intent to a live displayed preset (`Friendly`, `Professional`, `Energetic`, `Calm`, `Dramatic`); never type custom style text. Keep **Filler words OFF** for exact commercial scripts.
-6. **Verify every block, then click Run ONCE:** Pause autoplay, report duration, voice selections, and download availability. Never auto-retry on error without approval.
+### Google AI Studio Gemini 3.8 Flash TTS (Verified Browser Rules)
+1. Inspect the shared tab read-only first; keep model & Temperature (1) unchanged; keep **Filler words OFF**.
+2. Strict **Speaker 1 / Speaker 2** alternation (first speaker = Speaker 1; merge consecutive same-speaker paragraphs; zero empty blocks; max 2 speakers per session).
+3. Put **only verbatim dialogue + verified inline `<tag>` expressions** (`<short pause>`, `<long pause>`, `<emphasis>`) inside speech boxes—zero speaker labels or stage directions.
+4. **Filter by requirement, never search by voice name** (drop Language filter when Tamil/English-IN isn't listed—preset voices still read Tamil; never trigger paid Voice Design/Remix).
+5. Set a live displayed **Style preset** (`Friendly`, `Professional`, `Energetic`, `Calm`, `Dramatic`) on **every block**; never type custom style text. Verify every block, then click **Run ONCE**.
 
-### Lyria 4 Music & Dry SFX Rules
-- **Lyria 4 (only where score helps):** Every prompt states: (1) duration + **instrumental only (leave lyrics blank)**, (2) mood & instrumentation, (3) midrange speech pocket if under dialogue, (4) lift/pause timestamps, (5) 3–4s natural resolution & decay (never abrupt cut). Trim returned music by whole musical phrases before requesting a regeneration.
-- **Dry SFX & Room Tone:** Request isolated single-event dry strikes (`F01`, `F02`) with clean lead-in and full natural decay (*"no voices, no music, no reverb wash"*), plus 15–30s continuous location room tone (`RT01`).
+### Google Lyria Music (EXTERNAL ONLY) & Hero SFX
+- **Google Lyria ONLY:** Every music prompt specifies: (1) duration + **instrumental only (lyrics blank)**, (2) mood & instruments, (3) midrange speech pocket under dialogue, (4) lift/pause timestamps, (5) 3–4s natural resolution & decay. Retain native `.mp3`/`.wav` download and cut by musical phrases in edit. **NEVER compose or synthesize local audio files in Python/FFmpeg.**
+- **Hero SFX only:** Do not block Gate 06 on 15 micro-SFX files. Request external dry SFX only for signature hits (e.g., pen click, shop bell) that native clip audio or clean edit foley cannot provide.
