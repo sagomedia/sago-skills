@@ -10,25 +10,25 @@ export const flow: Record<Stage, {
   source: {
     label: "Source", title: "What needs to change for the viewer?",
     evidence: "Viewer, desired action, source ranges and outstanding questions",
-    instructions: "Inspect the supplied sources and existing approvals. Identify the person commissioning the film, viewer, problem, action, evidence and restrictions. Watch and listen to returned material. Ask together about consequential gaps. Give me a usable source log and a brief.",
+    instructions: "Inspect the sources, audience, human problem, goal, evidence, existing approvals and restrictions. Give a brief and source log. Ask only consequential questions together, including worker permission if needed. Stop for unresolved answers. Facts do not choose a story.",
     checks: ["Identify the viewer and the decision", "Verify the source, rights and claims", "Confirm language, length and delivery format"],
   },
   ideas: {
     label: "Ideas", title: "Which moment proves the idea?",
     evidence: "Chosen story, why it wins, protected facts and agreed ending",
-    instructions: "Check available providers and supported models. When authorized, use independent collaborators for treatments, evidence and audience critique. Compare openings, visible proof, pacing and feasibility. Challenge the best treatment and improve it. Settle material questions before committing to a story.",
+    instructions: "For a new concept check providers across the environment. When authorized, run the sago-video idea workflow with Gemini Neon and Claude Opus. Verify both results. If unavailable, agree a fallback first. Compare two distinct treatments with openings, proof, payoff and trade-offs. Recommend one and stop for the creator's choice unless already decided or delegated.",
     checks: ["Compare distinct stories on the same brief", "Test the weakest claim against footage", "Record the opening, proof and ending"],
   },
   production: {
     label: "Production", title: "What is missing from the cut?",
     evidence: "Locked script, packet IDs, returned takes, approvals and gaps",
-    instructions: "Check the locked story against usable material. Prepare only missing Muse Video 2 shots in a ZIP with paired sources, exact motion prompts, IDs and acceptance checks. Prepare Google AI Studio Gemini 3.8 Flash TTS speech blocks and original Lyria 4 cue prompts when required. Use as many separate prompts as genuinely needed. Provide files for review. Do not run cloud generation on the strength of this brief.",
+    instructions: "Check the chosen story. Write the script, timed screenplay, shot list and asset plan. Stop for any open decision. Then prepare only missing Muse takes, AI Studio speech, Lyria cues or effects with IDs, sources, prompts and checks. For lip sync match the line, shot, speaker and timing. Use native sound or approved audio. Allow scenes without narration. Stop for requested material. This brief grants no generation permission.",
     checks: ["Pair approved sources with shot IDs", "Check exact speech and styles per speaker", "Place each music cue and verify returns"],
   },
   edit: {
     label: "Editing", title: "What happens at every cut?",
     evidence: "Cut version, shot boundaries, review fixes and verified export",
-    instructions: "Perform the edit and deliver playable media. Use the approved takes and actual dialogue timing. Direct section editors with exclusive ranges when authorized. Own the master screenplay, cut points, mix, graphics and captions. Inspect joins, request precise fixes or replacement takes, integrate them, and independently review the encoded film with sound, muted and audio-only. Verify the final picture and audio.",
+    instructions: "Watch and listen to each return. Report timecoded decisions. Supply precise prompts for needed replacements and stop for missing takes. Perform the edit when authorized and ready. Direct authorized section editors. Own the final cut, mix, graphics and captions. Review joins and verify the actual export with sound, muted and audio-only.",
     checks: ["Match the voice, action and visible proof", "Review each section with both neighbours", "Decode and review the actual delivery file"],
   },
   submit: {

@@ -23,3 +23,9 @@ Use the visible add-speech-block control one turn at a time. Compare every block
 For an authorized run click Run once and wait. After any error or uncertain outcome, inspect the player or job record and report the actual state. Do not click again without approval. Pause autoplay. Record exact duration, selected filters, voice names, descriptions, pitch, style, visible result or error and whether Download is available. Retrieve the native file when requested. Listen for errors before batch work. Keep the clean original.
 
 The [block helper](tools.md) can prepare text and a separate, complete browser assignment offline. The helper cannot establish which controls are available on an account or authorize a Run.
+
+## On-camera performance
+
+Before making any speech packet, read [the speech modes](production.md#choose-how-a-line-is-heard). Decide what the camera sees when each line lands. Mark every speaking cue with the shot ID, line ID, role, target time and whether lips must match. Keep these directions in the assignment only. Select the appropriate preset for the intended delivery. No direction belongs in the dialogue field.
+
+If a synchronized native video supplies the voice, request that video with its audio instead of a separate TTS take. For an audio-driven performance get the native recording first, listen, identify its actual in and out and give the approved audio to the video step. For a visual-only scene omit TTS entirely.

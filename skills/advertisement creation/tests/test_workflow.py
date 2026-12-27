@@ -44,6 +44,8 @@ class Workflow(unittest.TestCase):
         for archive in ('SAGO-Video-Portable.zip','SAGO-Video-bb.zip'):
             with ZipFile(self.path / archive) as z:
                 self.assertIsNone(z.testzip())
+                self.assertEqual(any(x.endswith('/scripts/ideas.js') for x in z.namelist()),
+                                 archive == 'SAGO-Video-bb.zip')
                 self.assertEqual(sum(f.endswith('/SKILL.md') for f in z.namelist()), 1)
                 self.assertFalse(any(re.search(r'node_modules|__pycache__|\.(?:wav|mp4|zip)$', p) for p in z.namelist()))
         for skill in [SKILL, ROOT / 'bb-plugin-sago-video' / 'skills' / 'sago-video']:
@@ -92,6 +94,109 @@ class Workflow(unittest.TestCase):
         with ZipFile(self.packet('music', {'cues':[cue,{**cue, 'id':'B02','placement':'Ending'}]})) as z:
             self.assertEqual(len([f for f in z.namelist() if f.endswith('-prompt.txt')]), 2)
             self.assertIn('lyrics field empty', z.read('B02-placement.txt').decode())
+
+    def linked_plan(self, mode):
+        (self.path / 'portrait.png').write_bytes(b'reference fixture')
+        shot = dict(id='M02', aspect='16:9', seconds=4, source='portrait.png',
+                    prompt='Hold on the tailor.', accept='Match the shirt and eyeline.')
+        line = dict(id='V01', shot='M02', role='Tailor', mode=mode, style='Friendly',
+                    text='தயார். வாங்கிக்கலாம்.', timing='Begin after the look up at 0.5 seconds.',
+                    delivery='Warm conversational Tamil.')
+        return dict(lines=[line], shots=[shot], voices={'Tailor':'Warm, medium pitch'})
+
+    def test_linked_sync_voice_then_motion(self):
+        plan = self.linked_plan('sync')
+        cue, shot = plan['lines'][0], plan['shots'][0]
+        self.assertFalse(self.packet('muse', plan, False).exists())
+        with ZipFile(self.packet('voice', plan)) as z:
+            assignment = z.read('Assignment.txt').decode()
+            self.assertEqual(z.read('01-speaker-1.txt').decode(), cue['text'])
+            self.assertIn('lip sync', assignment)
+            self.assertEqual(assignment.count(cue['text']), 1)
+            self.assertEqual(json.loads(z.read('Blocks.json'))['blocks'][0]['cues'][0]['shot'], shot['id'])
+        cue['audio'] = 'voice.wav'
+        self.assertFalse(self.packet('muse', plan, False).exists())
+        (self.path / cue['audio']).write_bytes(b'approved audio fixture')
+        conflict = dict(shot, prompt='Keep the mouth quiet for this reply.')
+        self.assertFalse(self.packet('muse', dict(plan, shots=[conflict]), False).exists())
+        with ZipFile(self.packet('muse', plan)) as z:
+            motion = z.read('M02-motion.txt').decode()
+            self.assertIn('Lip sync to M02-V01.wav', motion)
+            self.assertEqual(z.read('M02-V01.wav'), b'approved audio fixture')
+            for field in ('id','shot','role','timing','delivery','text'):
+                self.assertIn(cue[field], motion)
+                self.assertIn(cue[field], assignment)
+
+    def test_native_one_master_and_rejections(self):
+        plan = self.linked_plan('native')
+        cue = plan['lines'][0]
+        del plan['voices'], cue['style']
+        self.assertFalse(self.packet('voice', plan, False).exists())
+        for patch in [dict(audio='second.wav'),dict(mode='unknown'),dict(shot='M04'),
+                      dict(text='Tailor: test'),dict(text='[angry] words'),dict(text='<unlisted>')]:
+            self.assertFalse(self.packet('muse', dict(plan, lines=[dict(cue, **patch)]), False).exists())
+        for extra in [dict(approved_tags=[cue['text']]),dict(turns=[cue]),
+                      dict(lines=[cue,dict(cue,id='v01')]),dict(lines=[cue,dict(cue,id='V02',mode='sync')])]:
+            self.assertFalse(self.packet('muse', dict(plan, **extra), False).exists())
+        with ZipFile(self.packet('muse', plan)) as z:
+            motion = z.read('M02-motion.txt').decode()
+            self.assertIn('natural synchronized lips', motion)
+            self.assertIn(cue['text'], motion)
+            self.assertIn('clean speech audio', motion)
+            row = next(csv.DictReader(z.read('Expected.csv').decode('utf-8-sig').splitlines()))
+            self.assertEqual(row['native_audio'], 'yes')
+
+    def test_offscreen_and_narration_keep_the_listener_quiet(self):
+        plan = self.linked_plan('offscreen')
+        first = plan['lines'][0]
+        plan['lines'].append(dict(first, id='V02', role='Guide', mode='narration', text='A firm stitch.'))
+        plan['voices']['Guide'] = 'Calm and clear'
+        with ZipFile(self.packet('voice', plan)) as z:
+            self.assertIn('Off screen', z.read('Assignment.txt').decode())
+            self.assertIn('Narration', z.read('Assignment.txt').decode())
+            self.assertEqual(z.read('02-speaker-2.txt').decode(), 'A firm stitch.')
+        with ZipFile(self.packet('muse', plan)) as z:
+            motion = z.read('M02-motion.txt').decode()
+            self.assertEqual(motion.count('Do not animate the listener'), 2)
+            self.assertNotIn(first['text'], motion)
+            self.assertNotIn('A firm stitch.', motion)
+
+    def test_visual_only_requires_explicit_text_only_or_reference(self):
+        shot = dict(id='M03', seconds=3, aspect='9:16', prompt='A red button rolls to a stop.',
+                    accept='The button settles. No speech.')
+        self.assertFalse(self.packet('muse', dict(shots=[shot]), False).exists())
+        shot['text_only'] = True
+        self.assertFalse(self.packet('muse', dict(shots=[dict(shot,source='missing.png')]), False).exists())
+        with ZipFile(self.packet('muse', dict(shots=[shot]))) as z:
+            self.assertEqual(sorted(z.namelist()), ['Expected.csv','M03-motion.txt'])
+            self.assertEqual(z.read('M03-motion.txt').decode(), shot['prompt'])
+
+    def test_effect_only(self):
+        cue = dict(id='F01', seconds=2, prompt='One door bell.', placement='Door opens.', accept='Full decay.')
+        plan = dict(cues=[cue])
+        self.assertFalse(self.packet('voice', plan, False).exists())
+        with ZipFile(self.packet('sfx', plan)) as z:
+            placement = z.read('F01-placement.txt').decode()
+            self.assertIn('Door opens.\nKeep the effect isolated', placement)
+            self.assertNotIn('lyrics', placement)
+            self.assertIn('F01,audio,', z.read('Expected.csv').decode('utf-8-sig'))
+
+    @unittest.skipUnless(MEDIA, 'FFmpeg and FFprobe required')
+    def test_native_return_requires_audio_stream(self):
+        with ZipFile(self.packet('muse', self.linked_plan('native'))) as z:
+            z.extract('Expected.csv', self.path)
+        incoming = self.path / 'returns'
+        incoming.mkdir()
+        clip = incoming / 'M02.mp4'
+        self.cmd('ffmpeg','-nostdin','-loglevel','error','-f','lavfi','-i','color=red:s=160x90:r=24',
+                 '-t','4','-an','-c:v','libx264','-threads','1',clip)
+        check = (sys.executable, TOOLS / 'check_returns.py', self.path / 'Expected.csv', incoming)
+        self.assertIn('inspect manually', self.cmd(*check,good=False))
+        silent = self.path / 'silent.mp4'
+        clip.rename(silent)
+        self.cmd('ffmpeg','-nostdin','-loglevel','error','-i',silent,'-f','lavfi','-i','sine=440',
+                 '-t','4','-c:v','copy','-c:a','aac',clip)
+        self.assertIn('on length', self.cmd(*check))
 
     @unittest.skipUnless(MEDIA, 'FFmpeg and FFprobe required')
     def test_odd_frame_join_and_refusals(self):

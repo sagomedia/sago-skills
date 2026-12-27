@@ -1,6 +1,6 @@
 # SAGO Video
 
-Use **bb or Codex** to plan and edit a video. When you need a voice-over, ask the editor for a Google AI Studio text-to-speech (TTS) packet. Give that packet to a browser agent, generate the recording in AI Studio, then return the audio to the editor for the final cut.
+The director works with you on the story, writes the screenplay and edits the footage. You can bring existing material or generate missing takes from the director’s prompts. Start in bb, Codex or Claude Code.
 
 **Already have the voice packet?** [Go straight to the browser instructions](#generate-the-voice-in-google-ai-studio).
 
@@ -11,6 +11,29 @@ Use **bb or Codex** to plan and edit a video. When you need a voice-over, ask th
 | Fill in a shared Google AI Studio tab and generate speech | [Give the browser agent the voice guide and assignment](#generate-the-voice-in-google-ai-studio) |
 
 Choose one editor. The bb plugin includes its own skill. The `muse-video-editor` folder is the standalone version for agents outside bb. It can edit footage from any source. Muse Video 2 is optional.
+
+## Direct a new film
+
+In a fresh bb conversation, start with the brief and any real source files. This example authorizes **one pair of idea workers** using your provider quota.
+
+```text
+Use the sago-video skill. I want a 20-second Tamil spot about a tailor
+returning a repaired shirt. The viewer should see how the repair holds.
+Use Gemini Neon and Claude Opus as two independent bb workers for one
+idea round. Bring me two options and your recommendation. Let me choose.
+```
+
+You can just describe the job and let the director ask about using workers. For Codex start with `$muse-video-editor` and for Claude Code use `/muse-video-editor`. Use the host's available collaborators. A requested pair must be verified. If a model is missing, the director should say so and agree a fallback with you.
+
+| What you give the director | What you should get back |
+|---|---|
+| Brief or source link | A few questions only if they change the film, then two different openings, proof, endings and trade-offs. You pick or change the direction. |
+| Chosen direction | Script, timed screenplay, shot list and a plan for picture, dialogue, music and effects. Review the plan before production. |
+| Approved plan | Just the missing prompts, references, return names and acceptance checks, in the order needed. The director waits for each required return. |
+| Raw takes | Timecoded decisions on what to keep, trim, repair or replace. A needed retake comes with its revised prompt. The director waits for the fix. |
+| Usable footage and permission to edit | A checked cut, with timing based on the real performances. A direct edit can start at footage review. |
+
+A visible character can speak in the original take or lip-sync to an approved recording. The [linked example](muse-video-editor/references/tools.md#link-the-performance-to-the-shot) connects shot, words, role and timing. Other scenes can use off-screen dialogue, narration, sound effects or silence. Skip the voice steps entirely when the scene needs no separate recording. The director should never treat a pronunciation check as approval of a story.
 
 ## Set up bb
 

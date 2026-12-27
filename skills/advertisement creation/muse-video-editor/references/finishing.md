@@ -4,7 +4,7 @@
 
 Work from copies. Watch the largest possible version and a phone-size reduction. Inspect returned frames for incorrect proportions, wrong objects or counts, a changing face or hand, focus, flicker, embedded text, logos, unrequested audio and lip sync. For variable-rate captures, use actual timestamps to normalize to the project clock. Avoid trimming a good performance to meet an estimate.
 
-Build the voice track first. Compare it to the approved text by ear, including every price, name, unit and change of speaker. Save natural breaths and attacks. Shift a beat at a genuine pause to create reading time. Set each visual reveal to the spoken fact, never to a guessed script duration. Treat a waveform intended to track the voice as derived from that performance.
+Build the timing around the approved performance, visible action or sound cue. For lip sync use the chosen master exactly once. With no speech, time the visual turn and sound before adding any score. For a spoken track, protect the delivery. Compare it to the approved text by ear, including every price, name, unit and change of speaker. Save natural breaths and attacks. Shift a beat at a genuine pause to create reading time. Time a spoken reveal to the actual words. Treat a waveform intended to track the voice as derived from that performance.
 
 Cut on the change in understanding. Keep a repeated fact in the same position across a quote, reply and bill. Let a hand settle before a proof insert, cut from a glance to what it explains, then hold a reaction past the line. Choose real crops, movement and clean full-frame footage. Do not stretch a portrait frame to landscape or bury a product under a title. Use proof excerpts with enough context to identify the action. Mask sensitive rows, addresses and private details. Recompose alternate orientations, including caption placement.
 
@@ -17,7 +17,7 @@ Keep voice, location sound, effects and authorized music distinct. Mute unintend
 ## Check
 
 - Decode the whole final file. Check actual stream types, dimensions, display and pixel aspect, field order, colour, exact frame count and presentation timestamps, audio rate, channels, sync, loudness and end time. Test first and last frames, joins, freezes, clipping, unwanted silences, unexpected blacks and abrupt endings.
-- Make SRT or WebVTT from the final performance. Inspect shaping, digits, currency and line breaks. Test caption onset, middle and last visible frame, including those adjacent to a cut. Verify contrast on both dark and light backgrounds, especially on a phone. Preserve quoted deliberate errors if a later line corrects them.
+- When needed, make SRT or WebVTT from the final performance and significant sounds. Inspect shaping, digits, currency and line breaks. Test caption onset, middle and last visible frame, including those adjacent to a cut. Verify contrast on both dark and light backgrounds, especially on a phone. Preserve quoted deliberate errors if a later line corrects them.
 - Compare facts to visible sources. Keep the contact readable through the final hold. Scan the delivered QR at export and reduced sizes, compare the decoded destination to the approved one. Check any chapter markers. Listen without picture, watch muted and watch with sound.
 - Give each meaningful edit a new version. Reopen the actual distributable files, archives and links. Preserve a private record of source choices, mix, checks and unresolved limitations. If a different language is deferred, keep it out of the current delivery.
 

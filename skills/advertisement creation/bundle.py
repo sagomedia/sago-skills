@@ -20,7 +20,7 @@ BUNDLES = {
     'SAGO-Video-bb.zip': (PLUGIN, [
         'README.md', 'app.tsx', 'server.ts', 'studio.ts', 'studio.css', 'package.json',
         'package-lock.json', 'tsconfig.json', 'test.mjs',
-        *['skills/sago-video/' + suffix for suffix in ['SKILL.md', 'references/bb.md', *COMMON]],
+        *['skills/sago-video/' + suffix for suffix in ['SKILL.md', 'references/bb.md', 'scripts/ideas.js', *COMMON]],
     ]),
 }
 

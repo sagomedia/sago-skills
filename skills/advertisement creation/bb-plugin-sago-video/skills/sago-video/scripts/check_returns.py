@@ -28,7 +28,10 @@ def read_plan(path):
                 raise ValueError(f'Invalid kind or required value on line {n}.')
             if not math.isfinite(seconds) or seconds<=0:
                 raise ValueError(f'Invalid target duration on line {n}.')
-            plan[name.casefold()] = (name,kind,seconds,mandatory=='yes')
+            native = (row.get('native_audio') or 'no').strip().lower()
+            if native not in ('yes', 'no') or (native == 'yes' and kind != 'video'):
+                raise ValueError(f'Invalid native_audio on line {n}.')
+            plan[name.casefold()] = (name,kind,seconds,mandatory=='yes',native=='yes')
     if not plan:
         raise ValueError('Plan contains no takes.')
     return plan
@@ -52,7 +55,7 @@ def main():
     writer=csv.writer(sys.stdout)
     writer.writerow(['id','kind','target_s','actual_s','delta_s','status','file'])
     error=False
-    for key,(name,kind,duration,required) in expected.items():
+    for key,(name,kind,duration,required,native) in expected.items():
         hits=groups.pop(key,[])
         short=[protect_cell(name),kind,duration]
         if not hits:
@@ -69,6 +72,8 @@ def main():
             info=inspect(f, verify=True)
             if not info['video' if kind=='video' else 'audio']:
                 raise ValueError('Expected media stream missing.')
+            if native and not info['audio']:
+                raise ValueError('Native dialogue requested but the video has no audio track.')
             actual=info['seconds']
             delta=round(actual-duration,3)
             status='on length' if abs(delta)<.1 else ('longer' if delta>0 else 'shorter')

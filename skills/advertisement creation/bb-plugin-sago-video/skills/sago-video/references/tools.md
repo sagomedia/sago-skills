@@ -30,7 +30,7 @@ python3 scripts/packets.py voice /project/voice.json /project/Voice-v1.zip
 python3 scripts/packets.py music /project/music.json /project/Music-v1.zip
 ```
 
-**shots.json** pairs each approved image or video with its motion instruction and adds Expected.csv. Shorten or replace the sample to match the actual generator.
+**shots.json** pairs each approved image or video with its motion instruction and adds Expected.csv. Shorten or replace the sample to match the actual generator. For an agreed shot that needs no reference, omit `source` and use `"text_only":true` if the chosen tool supports it. Describe the entire scene in the prompt. Never discard a required reference to get around a missing file.
 
 ```json
 {"shots":[{"id":"M01","seconds":8,"aspect":"16:9","source":"refs/counter.png",
@@ -54,6 +54,38 @@ python3 scripts/packets.py music /project/music.json /project/Music-v1.zip
 "prompt":"Original 30-second instrumental. Soft brushed percussion and sparse felt piano. Leave space for speech. Resolve at 26 seconds and decay naturally. No vocals.",
 "accept":"Understands the price at normal speaking volume. No hard cut at end."}]}
 ```
+
+### Link the performance to the shot
+
+Use `lines` in place of `turns` for linked plans. A cue has an ID, shot ID, speech mode, character, words, timing and delivery. Put only the visual action in the base motion prompt. The helper appends the performance details. The two packets below use **the same plan**.
+
+```json
+{
+  "voices":{"Tailor":"Tamil, warm, medium pitch"},
+  "lines":[{"id":"V01","shot":"M02","mode":"sync","role":"Tailor","style":"Friendly",
+    "text":"தயார். வாங்கிக்கலாம்.","timing":"Start at 0.5 seconds after the look up. Leave a half-second hold.",
+    "delivery":"Natural Tamil reply to a regular customer.","audio":"V01.wav"}],
+  "shots":[{"id":"M02","source":"refs/tailor.png","seconds":4,"aspect":"16:9",
+    "prompt":"Locked medium close-up. Look up. Offer the shirt after the reply. Keep the same buttons.",
+    "accept":"Lips visible through the last syllable. Same shirt throughout."}]
+}
+```
+
+1. Save as `plan.json` alongside the reference folder. Run `python3 scripts/packets.py voice plan.json Voice-v1.zip`. The assignment carries the shot, timing and delivery. Paste only the numbered speech files into speech boxes. **Stop for the recording.**
+2. Listen, check the words, measure the actual reading, and set `audio` to the verified local file or exact approved excerpt. Keep the original. Adjust target timing if needed. Confirm the video tool can use this input.
+3. Run `python3 scripts/packets.py muse plan.json Motion-v1.zip`. Check the reference, `M02-V01.wav`, linked motion prompt and expected return. Missing audio for `sync` blocks the packet. **Stop for the take.** Check the returned mouth movement against that exact performance.
+
+For `native` remove `audio`. The video carries the line and must return with an audio track. The matcher flags a missing track. Listen for actual speech and check lips manually. A native-only plan needs no voice packet. For `offscreen` or `narration` the line stays in the voice packet and the listener does not speak it. Limit `voices` and preset choices to TTS roles. For a silent film omit `lines` and skip the voice command. Supply only shots and lines from the current batch. For a revision use a new folder or versioned ID, matching each return stem to its manifest. Keep accepted originals.
+
+### Request a separate effect
+
+```json
+{"cues":[{"id":"F01","seconds":3,"placement":"Cut to the doorway on the bell attack.",
+"prompt":"One small brass doorbell close by. Leave a short lead and the complete ring. No voices or music.",
+"accept":"One clear strike with a clean tail."}]}
+```
+
+Save as `effects.json` and run `python3 scripts/packets.py sfx effects.json Effects-v1.zip`. This gives the creator an isolated cue prompt, placement note and expected return. It does not run a generator.
 
 ## Join and verify
 

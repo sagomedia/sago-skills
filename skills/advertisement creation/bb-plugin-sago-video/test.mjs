@@ -63,3 +63,38 @@ test('All stages and assignments preserve the brief and restrict handoff', () =>
   }
   assert.match(prompt({...blank(),stage:'submit'},'director'),/Never grant access/)
 })
+
+
+test('Director prompts stop at choices and returns, specialists stay scoped', () => {
+  const at = stage => prompt({...blank(),stage},'director')
+  assert.match(at('source'), /Stop for unresolved answers/)
+  assert.match(at('ideas'), /Gemini Neon and Claude Opus/)
+  assert.match(at('ideas'), /stop for the creator's choice/)
+  assert.match(at('production'), /timed screenplay/)
+  assert.match(at('production'), /lip sync/)
+  assert.match(at('production'), /Stop for requested material/)
+  assert.match(at('edit'), /stop for missing takes/)
+  for (const role of roles.filter(r => r !== 'director')) {
+    const text = prompt({...blank(),stage:'ideas'},role)
+    assert.match(text, /Stay within this assignment/)
+    assert.doesNotMatch(text, /run the sago-video idea workflow/)
+  }
+})
+
+test('Idea session dispatches two distinct treatments against the same brief offline', async () => {
+  const {readFileSync} = await import('node:fs')
+  const source = readFileSync(new URL('./skills/sago-video/scripts/ideas.js', import.meta.url), 'utf8')
+  const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
+  const run = new AsyncFunction('args', 'parallel', 'agent', source.replace(/^export const meta/, 'const meta'))
+  const calls = []
+  const brief = 'A tailor returns a shirt with a repaired button.'
+  const result = await run({brief}, tasks => Promise.all(tasks.map(start => start())), async (message, options) => {
+    calls.push({message, ...options})
+    return options.label
+  })
+  assert.deepEqual(result, {character:'Performance', visual:'Visual story'})
+  assert.deepEqual(calls.map(c => c.model), ['gemini-4-neon', 'claude-opus-5-5'])
+  assert.ok(calls.every(c => c.provider === 'acp-antigravity' && c.message.endsWith(brief)))
+  assert.match(calls[0].message, /specify lip sync/)
+  assert.match(calls[1].message, /Explore no speech/)
+})

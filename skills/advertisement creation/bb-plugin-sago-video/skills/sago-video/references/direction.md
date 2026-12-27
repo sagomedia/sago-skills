@@ -17,7 +17,7 @@ Choose collaborators by what they can actually evaluate. Use separate prompts an
 | Audience reviewer | What would a first-time viewer miss, especially muted on a phone? | Weakest beat, a visual or wording fix and what to remove |
 | Language and sound reviewer | Which words, brand readings or pauses carry meaning? | Spoken lines, difficult pronunciations and music gaps |
 
-During synthesis, score clarity, proof, emotion, feasibility and fit to platform against the same brief. Pick the best idea or combine compatible elements. Resolve a major unknown with a specific question. If competing versions are close, make a small timed test of the decisive moment. End concept development when another pass would not improve the choice or the brief already decides it.
+During synthesis, score clarity, proof, emotion, feasibility and fit to platform against the same brief. Recommend the best idea and let the creator choose before proceeding. Resolve a major unknown with a specific question. If competing versions are close, describe a timed test for the decisive moment. Run it only when authorized. End concept development when another pass would not improve the choice or the brief already decides it.
 
 ## Direct the cut
 
@@ -25,7 +25,7 @@ Maintain one authoritative timeline. Each row records shot ID, sequence in and e
 
 Separate sections by natural story beats. Give each available editor an exclusive working directory and range, source identifiers, boundary frames, entrance and exit sound, adjacent holds, colour and caption rules. Require a render or specific cut plan, source ranges and uncertainties. Keep handles outside the delivered section. One lead owns the final timebase, caption timeline, mix and mux. Limit parallel renders to available memory. No two agents write the same master.
 
-Review each return in context with the preceding and following shot. Send back a correction with timecode, observed failure, required change, what must stay fixed and a pass test. Recheck the repaired cut and both joins. Request as many precise additional takes as the work actually needs. When new inputs must come from the creator, send one clear packet and finish all other sections.
+Review each return in context with the preceding and following shot. Send back a correction with timecode, observed failure, required change, what must stay fixed and a pass test. Recheck the repaired cut and both joins. Request as many precise additional takes as the work actually needs. When new inputs must come from the creator, send one clear packet and stop for the material. Keep already accepted work intact.
 
 ## A useful checkpoint
 

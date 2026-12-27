@@ -1,25 +1,65 @@
-# Generation packets
+# From screenplay to accepted takes
+
+## The director's plan
+
+Write the proposed script, timed screenplay and shot list **before** asking for footage. Show the creator how the idea will play. For each beat include sequence in and exclusive out, picture and performance, exact words or intentional silence, camera and transition, sound cue, source or request IDs, and what will prove the shot works. Cover the entire runtime including breathing room and the final hold. Use target times now and real media times at edit. A written shot list can serve as the storyboard if no frames have been approved.
+
+Example for one beat of a fictional tailor spot
+
+| Time | Picture and cut | Speech and sound | Source and test |
+|---|---|---|---|
+| 00:00–00:02 | Close on a loose button. Cut on the bell. | Door bell F01. Room tone. No music. | Supplied insert. Same button colour in the next shot. |
+| 00:02–00:06 | Medium close-up. Tailor looks up, replies, then offers the shirt. | On camera, V01. “தயார். வாங்கிக்கலாம்.” Start after the look up. | M02 driven by the approved V01 audio. Mouth clear through the last syllable. |
+| 00:06–00:08 | Match the sleeve movement into a close-up of the fastened button. | Cloth rustle F02. No speech. | M03 or an existing insert with the same shirt. |
+
+Separate **already supplied**, **editor will create**, **creator to generate**, **optional**, and **unneeded**. Account for images, reference frames, motion footage, product proof, type, lips, voices, music, ambience and effects. Say why a category is absent. Reuse an approved take if it meets this brief. Do not request duplicate versions by habit.
+
+Ask for a material creative decision if still open. Once the plan is agreed, send the return order, look and timing references, files, exact prompts and pass criteria. Dependencies matter. In this example V01 sets the mouth timing, so request its native recording first. Independent shots or effects can accompany the first packet. Identify anything that must wait. End the turn at each handoff.
+
+## Choose how a line is heard
+
+| Mode | Voice and picture instructions |
+|---|---|
+| On camera, native sound | If the chosen generator supports synchronized speech, put the exact spoken line, language, character, delivery, mouth visibility and timing into the shot prompt. Request one original take with its audio. Use that audio as master. No parallel TTS recording of the same line. |
+| On camera, audio driven | Record the exact line first. In the voice assignment state the shot, character, performance, line ID, target onset and hold. Get a clean return. Check the reading and measure it. Give that audio or its exact approved excerpt to a verified lip-sync tool with the matching motion prompt, timing and original reference. Keep the approved performance as master. |
+| Off screen | State who speaks and where the sound comes from. Show the listener, action or object. The listener must not mouth someone else's words. |
+| Voice-over | Use narration only when the voice contributes something the scene cannot show or the creator wants it. Identify the images it supports and the gap it must leave. |
+| No speech | Write the action and sound cues. Decide which moments use music, room tone, effects or silence. Omit speech packets. |
+
+If no supported tool can give the needed mouth performance, tell the creator. Propose a suitable input, a real recorded take or an agreed change of staging. Never substitute a silent moving portrait with speech over a closed mouth. Keep voice direction separate from **spoken text**. For TTS use the [AI Studio guide](voice.md). A voice generator makes audio. The performer or the synchronized video process supplies matching mouth movement.
 
 ## Muse Video 2
 
-Create an ordered shot list. A shot may need a new moving take or a precise alteration to the supplied take. Prefer an existing clean still, an approved start frame or a short source, using the same stable ID in every instruction. Request one concrete action with a start, turn, end, pace and handles. Describe lens distance, framing, negative space, light and continuity. Name what must remain unchanged and how to reject a take. Leave final text, numbers, logos, real UI, music and dialogue to the editor unless specifically required.
+One stable shot ID per source and prompt. Include a clean still, permitted reference frame or short source to edit, target format and length, a single action with its start, turn and end, lens distance, camera motion, eyeline, lighting, continuity, clean handles and rejection criteria. Specify which elements stay unchanged. Keep titles and exact totals with the editor. Use the actual selected tool's capabilities. A prompt alone cannot guarantee lip sync.
 
-Example motion for a shot of a shopkeeper
+Example motion for an audio-driven take, after receiving V01
 
-> Continue this frame for eight seconds at 24 fps in 16:9. Keep all three red chairs still. For one second he studies their seats. He looks once to the customer just beyond frame right and holds the expression. Keep his hand in place, the left third clear, the existing side light and a fixed camera. Return a clean single take with no writing, cuts, extra chairs or sound.
+> M02, four seconds, 16:9. Same tailor and shirt as the reference. Fixed medium close-up. Look up for half a second. Speak the exact Tamil line “தயார். வாங்கிக்கலாம்.” to the customer just past camera using the attached V01 recording at its original pace, starting at 0.5 seconds. Keep lips visible through the last syllable, then hold the smile and offer the shirt. No second voice, music or text. Keep the same button and sleeve.
 
-Pair the source and motion text. Use the packet helper in [tools](tools.md) to ZIP required shots and return names, aspect, lengths, priorities and checks. Test the hardest moment before scaling if feasibility is unclear. Do not request two identical silent returns for different languages. If the source frame itself is wrong, fix it first.
+When motion needs a different source, ask for that specific source or provide a new cleared reference and a corresponding prompt. Give one ZIP with the requested sources, motion prompts and expected returns. See [offline tools](tools.md) for file formats.
 
 ## Voice
 
-Use [the AI Studio procedure](voice.md) for the creator's selected Gemini 3.8 Flash TTS workflow. Keep language versions independent. For a new script, write for the ear using spoken Tamil or another requested language, check the intended reading of brand names, amounts and product terms, and plan a pause before each reveal. Once wording is approved, preserve it. Include a recording plan and the exact dialogue in reading order. Split into natural takes when needed. Do not require both a continuous read and identical individual recordings.
+A new script can be conversational Tamil or another requested language. Check pronunciation, amounts, names and pauses. Once approved, preserve every word. Decide who speaks each turn. For two-person AI Studio sessions the first role is Speaker 1. One continuous turn has one style. Keep adjacent lines by the same character together with line breaks. Put timing and lip-sync notes in the assignment, never in the text box. Check each available style in the real picker. For a dependent recording, ask for one clean take and give the creator the exact return name. Do not require both a continuous take and duplicates of each turn.
 
-## Background music
+## Music and sound effects
 
-First decide where silence helps, whether supplied audio fits and which sections need distinct energy. When the creator requests Lyria 4, prepare one or multiple original cue prompts, each with a cue ID, placement, useful length, overlap or clean ending, and purpose. Leave lyrics blank. Time targets describe intent and cannot guarantee generated duration. Never reconstruct a known track. Do not silently switch composers or trigger a paid run.
+Write a short sound map for every scene, including when the music should leave. Ask for a Lyria 4 instrumental only where it serves the film. Give one original prompt per cue with ID, intended length, mood, instruments, pulse, dialogue space, transitions, rests and ending. Leave lyrics blank. Preserve the original return. If it runs long, test cutting whole phrases and keeping the ending before asking for a shorter generation.
 
-Example of a short cue for a spoken product reveal
+> B01, original instrumental, about 30 seconds. Quiet plucked strings and felt piano. Introduce brushed percussion at seven seconds. Leave space for conversation. Pull the rhythm out at the decision between seconds 16 and 19. Resolve at 26 seconds with four seconds of natural decay. No vocals or spoken samples.
 
-> Original instrumental, 30 seconds. Start with quiet plucked strings and a felt piano in a warm room. At 7 seconds introduce a gentle brushed rhythm. Keep the middle register sparse for a conversational voice. Pull the rhythm out between seconds 16 and 19 for the customer decision. Resolve at 26 seconds with a soft chord and leave a natural four-second decay. No vocals, spoken samples or large impact sounds.
+Keep a separate SFX list. For each sound give an ID, event or exact hit time, perspective, texture, duration, clean lead and decay, exclusions, placement, and whether it is supplied, editor-made or requested. Ask for isolated sounds where needed. Do not make music carry a crucial effect.
 
-For several cues, specify the transition and shared palette but write a separate prompt for each purpose. Ask for original downloads. Preserve every original and audition it before deciding on further requests. If the score is good but long, retain the opening and ending, remove complete phrases at matched points and listen through each crossfade.
+> F01, a single brass bell over a small shop door, close to the listener. One clear strike after 0.2 seconds of clean lead. Let the ring die away naturally over two seconds. No voices, score or second strike. Place the attack on the door opening.
+
+## Review each return
+
+1. Compare originals with the plan. Use [the matcher](tools.md) to detect missing, unreadable or ambiguous files. Watch the real action, listen to all relevant tracks, inspect entrances, exits and nearby cuts. If a required source cannot be seen or heard, say exactly what remains unverified.
+2. For each ID report **keep**, **trim or repair**, **retake**, **replace**, **missing** or **optional improvement**, with a useful source range, concrete observation and next step. Test the fit in each requested aspect. Try a good portrait take against an approved wide background before ordering another angle. An unrelated product is never proof.
+3. For visible speech compare the intended speaker, exact words, voice, accent, pauses, first and last syllable and a visible lip closure at normal speed and frame by frame. Correct a constant offset when possible. Reject drift, missing mouth action, extra speech or identity changes. Check the actual linked audio, even if the generated video also has sound.
+4. If a take is usable, say so and avoid more credits. If a better performance matters, show why with a timestamp. Recommend keeping the current take or trying a new one. Supply a precise replacement request immediately and **stop for the choice or file**. Never render a weak substitute as the final. If a return contains several takes, clear all good ones and bundle the remaining fixes together.
+5. Use the same base ID and a new version. Include the actual reference, failed moment, desired change, framing and handles, protected elements, exact words and master audio if relevant, output format and a measurable pass test. Give the creator a prompt ready to paste. No vague “regenerate it”. Recheck just the changed material and joins on return. Continue the authorized edit once all required moments pass.
+
+Example retake
+
+> M02 v2. In v1 the shirt hides the mouth at 00:01.3. Start from the same approved portrait and V01 audio. Keep the face, lighting, timing and eyeline. Hold the shirt below the chin until the last spoken syllable, then lift it and hold for half a second. Return M02-v2.mp4. The line must match V01 and stay visible through the end. Keep the other takes.
