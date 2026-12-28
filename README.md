@@ -73,28 +73,26 @@ A curated, battle-tested suite of agentic skills and automation CLI drivers for 
 
 ---
 
-### 5. `sago-video` (Assistant-First Hybrid AI Film Studio — Flow, Muse & NLE Handoff)
+### 5. `sago-video` (Clarity-First Commercial Producer, One-Paste Flow Master & Two-Mode Editing)
 - **Path:** `skills/sago-video/`
 - **Capabilities:**
-  - **Honest Human-vs-AI Ownership Contract + 6 lean gates (`scripts/gate.py` v4):** AI handles creative exploration, lateral-reference deconstruction, blind cold-viewer testing, Antigravity visual lock, 15s Flow/Muse production bundles, and multimodal NLE assembly; the human creator owns taste anchoring, 3-person cold-viewer checks, and the final 15–20 minute NLE cut.
-  - **Borrowed-Spine Lateral Reference Engine (Gate 01–02):** Replaces same-category competitor blog reading (mode collapse) with an outside-category watched/creator reference spine (`kind: "watched-lateral"` / `"creator-ref"`) + **One Problem / One Business** focus + visible cross-provider pitching in bb.
-  - **Blind Cold-Viewer Comprehension Gate + Tension & Silence Curve (Gate 03):** Strips director notes and sends only the literal Screen Layer to an unbriefed thread (`seconds_to_comprehension <= 15s`, visible `Action → Mechanism → Outcome` causal bridge, phonetic brand pronunciation check, explicit silence drops before payoffs).
-  - **Antigravity-fast Visual Lock + 15s Multi-Shot Bundles (Gate 04–05):** Routes stills to Antigravity (~10–20s/img), packs 10–15s multi-shot blocks (**Google Flow Flow Agent + Gemini Omni 1.2 Flash** primary + **Veo 3.1** 4–8s hero shots + **Muse Video 2** premium upgrade), Google AI Studio TTS, and **Google Lyria ONLY** into one canonical ZIP (`packets.py bundle --replace`). Hard-bans both local synthesized music AND NumPy/FFmpeg synthetic foley.
-  - **Mode A Editable NLE Handoff (Default, `scripts/nle_handoff.py`) vs. Restricted Mode B (`autonomous-draft`):** Multimodal video+audio shot-logging preserves real native clip foley (never blind `-an` stripping), slices padded sub-clips with `±0.5s` handles, packages separate Voice & un-ducked Lyria stems, and outputs **FCPXML 1.9 (`Timeline.fcpxml`)** (DaVinci Resolve / CapCut / Premiere / Final Cut Pro) + a 1-page **`CUT-SHEET.md`**. Restricted Mode B hard-blocks blind text-only editors (Codex) and PIL/OpenCV fake proof UI, requiring a separate unbriefed multimodal MP4 watch.
+  - **Locked `PROJECT-TRUTH` Contract (`gate.py lock`):** Locks buyer card, literal offer, verbatim creator format request, `project_type` (`spec-pitch` | `client-final` | `social-reel`), `creative_mode` (`showcase` default | `one-twist-story` on request), `edit_owner` (`agent-edits-pitch` | `human-nle-finish`), and explicit voiceover/music choices into `PROJECT-BRIEF.md` injected verbatim into every downstream prompt.
+  - **Anti-Metaphor 30s Clarity & AI-Shootable Physics Filter:** Defaults to direct showcase clarity (brand + product + promise by ≤3s, ≤3 real proofs, mandatory spoken VO unless silent requested, zero object-decoding riddles), enforces a pre-visual AI-shootability check, and runs a strict Buyer-Persona Blind Stranger Test (≤5s showcase / ≤8s story, brand & CTA recalled, zero confusion flags).
+  - **ONE Paste-Ready Flow Agent Master Prompt (`packets.py` v5):** Eliminates multi-file `.txt` copy-paste sprawl and removes all hardcoded Veo/Omni guesses—emits ONE `00-FLOW-AGENT-MASTER-PROMPT.txt` (auto-batched at ≤5 clips to prevent silent 360p downgrades & dropped clips) instructing Flow Agent to generate separate videos, ending with **exactly two creator fill-in lines** (`MODEL = ...` / `SETTINGS = ...`). Supports `--only` delta reruns and consolidated `Voice.md` / `Music.md`.
+  - **Spec-Pitch vs. Client-Final Two-Mode Editing (`nle_handoff.py` & `inspect_media.py` v5):** `inspect_media.py` automatically detects silent `360p` downgrades and duplicate Flow generation IDs; `agent-edits-pitch` delivers clean rebuilt concept cuts with HarfBuzz/libass `Spacing=0` Tamil shaping and remote preview links; `human-nle-finish` accepts both `clips[]` and `files[]` shot logs, verifies screenplay sequence order, and builds `Timeline.fcpxml` + padded sub-clips + `CUT-SHEET.md`.
 - **CLI Tools:**
   ```bash
-  # Track and enforce v4 gates (lateral spine, blind stranger test, anti-synth music & foley, Mode A/B)
-  python3 skills/sago-video/scripts/gate.py init production.json --title "Campaign" --review-lang ta
-  python3 skills/sago-video/scripts/gate.py check production.json deliver --variant whatsapp_ta
+  # Initialize & SHA-256 lock PROJECT-BRIEF.md (project_type, creative_mode, edit_owner)
+  python3 skills/sago-video/scripts/gate.py init production.json --title "Campaign" --type spec-pitch --creative-mode showcase --owner agent-edits-pitch --review-lang ta
+  python3 skills/sago-video/scripts/gate.py lock production.json --brief PROJECT-BRIEF.md
 
-  # Package ONE canonical bundle (Flow + Muse + Voice + Lyria + Queue.json)
-  python3 skills/sago-video/scripts/packets.py bundle plan.json Production-Kit.zip --replace
+  # Emit ONE paste-ready Flow Master Prompt (last 2 lines for creator model/settings) + Voice.md + Music.md
+  python3 skills/sago-video/scripts/packets.py bundle Plan.json Production/ --record production.json --zip Production-Kit.zip --replace
+  python3 skills/sago-video/scripts/packets.py flow Plan.json Delta/ --record production.json --only F03,F06
 
-  # Build an editable NLE handoff (Timeline.fcpxml + padded sub-clips with native audio + CUT-SHEET.md)
+  # Inspect returns (catches 360p downgrades & duplicate Flow generation IDs) + build NLE handoff
+  python3 skills/sago-video/scripts/inspect_media.py ./returns --verify --levels --match Expected.csv
   python3 skills/sago-video/scripts/nle_handoff.py ShotLog.json NLE-Handoff/ --replace
-
-  # Verify returns (.mp4, .wav, native .mp3 Lyria) and generate 5-frame HTML Freeze Test QA sheet
-  python3 skills/sago-video/scripts/inspect_media.py ./returns --verify --match Expected.csv
   ```
 
 ---

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect media, verify returns against Expected.csv, and build 5-frame QA / join sheets."""
+"""Inspect media, verify returns against Expected.csv, flag silent 360p/duplicate Flow IDs, and build QA/join sheets (v5)."""
 from __future__ import annotations
 
 import argparse
@@ -18,7 +18,8 @@ EXTENSIONS = set((
     '.mp4 .mpeg .mpg .mxf .oga .ogg .opus .ts .wav .webm .wma .wmv .3gp'
 ).split())
 FIELDS = ['file', 'seconds', 'video', 'dimensions', 'fps', 'frames', 'audio', 'hz',
-          'channels', 'lufs_i', 'dbtp', 'sha256', 'duplicate_of', 'decode', 'error']
+          'channels', 'lufs_i', 'dbtp', 'sha256', 'duplicate_of', 'gen_id', 'warnings', 'decode', 'error']
+GEN_ID_RE = re.compile(r'[_-]([0-9a-f]{8})(?:_(?:360p|480p|720p|1080p|4k))?$', re.I)
 
 
 def candidates(input_path: Path) -> list[Path]:
@@ -47,7 +48,12 @@ def protect_cell(cell) -> str:
     return s
 
 
-def inspect(path: Path, verify: bool = False, levels: bool = False, checksum: bool = False) -> dict:
+def extract_gen_id(path: Path) -> str:
+    m = GEN_ID_RE.search(path.stem)
+    return m.group(1).lower() if m else ''
+
+
+def inspect(path: Path, verify: bool = False, levels: bool = False, checksum: bool = False, min_dim: int = 720) -> dict:
     p = str(path.resolve())
     data = json.loads(run(['ffprobe', '-v', 'error', '-of', 'json', '-show_streams', '-show_format', p])[0])
     streams = data.get('streams', [])
@@ -60,15 +66,25 @@ def inspect(path: Path, verify: bool = False, levels: bool = False, checksum: bo
     seconds = next((float(t) for t in durations if t not in (None, '', 'N/A')), None)
     if seconds is None or seconds <= 0:
         raise ValueError('Unknown or empty duration.')
+
+    warns = []
+    dims = ''
+    if vid:
+        w, h = int(vid['width']), int(vid['height'])
+        dims = f'{w}x{h}'
+        if min(w, h) < min_dim:
+            warns.append(f'LOW_RES({dims}<{min_dim}p)')
     row = dict(
         seconds=round(seconds, 6),
         video=vid.get('codec_name', ''),
-        dimensions=f"{vid['width']}x{vid['height']}" if vid else '',
+        dimensions=dims,
         fps=vid.get('avg_frame_rate', ''),
         frames=vid.get('nb_frames', ''),
         audio=aud.get('codec_name', ''),
         hz=aud.get('sample_rate', ''),
         channels=aud.get('channels', ''),
+        gen_id=extract_gen_id(path),
+        warnings='; '.join(warns),
         decode='pending' if verify else 'not run',
     )
     if checksum:
@@ -94,11 +110,11 @@ def inspect(path: Path, verify: bool = False, levels: bool = False, checksum: bo
     return row
 
 
-def make_qa_sheet(video_path: Path, out_png: Path, tile_w: int = 384) -> dict:
+def make_qa_sheet(video_path: Path, out_png: Path, tile_w: int = 384, verify: bool = False, levels: bool = False) -> dict:
     """Extract 5 evenly spaced frames (5%, 25%, 50%, 75%, 95%) into one PNG strip for the HTML Freeze Test."""
     if out_png.suffix.lower() != '.png':
         raise ValueError('QA sheet output must end with .png.')
-    info = inspect(video_path, verify=False)
+    info = inspect(video_path, verify=verify, levels=levels)
     if not info['video']:
         raise ValueError(f'{video_path} has no video stream.')
     dur = float(info['seconds'])
@@ -119,19 +135,22 @@ def make_qa_sheet(video_path: Path, out_png: Path, tile_w: int = 384) -> dict:
             cmd += ['-i', str(fp)]
         cmd += ['-filter_complex', f'hstack=inputs={len(frames)}', str(out_png.resolve())]
         run(cmd)
-    return {'qa_sheet': str(out_png.resolve()), 'timestamps_s': stamps, 'duration_s': dur, 'dimensions': info['dimensions']}
+    out = {'qa_sheet': str(out_png.resolve()), 'timestamps_s': stamps, 'duration_s': dur,
+           'dimensions': info['dimensions'], 'decode': info['decode'], 'warnings': info['warnings']}
+    if levels:
+        out['lufs_i'] = info.get('lufs_i', '')
+        out['dbtp'] = info.get('dbtp', '')
+    return out
 
 
 def make_join_sheet(prev_clip: Path, next_clip: Path, out_png: Path, tile_w: int = 384) -> dict:
-    """Extract tail of prev_clip and head of next_clip into a 4-frame strip to inspect a cut boundary."""
     if out_png.suffix.lower() != '.png':
         raise ValueError('Join sheet output must end with .png.')
     p_info = inspect(prev_clip)
     n_info = inspect(next_clip)
     if not p_info['video'] or not n_info['video']:
         raise ValueError('Both join clips must contain video streams.')
-    p_dur = float(p_info['seconds'])
-    n_dur = float(n_info['seconds'])
+    p_dur, n_dur = float(p_info['seconds']), float(n_info['seconds'])
     pulls = [
         (prev_clip, max(0.0, round(p_dur - 0.35, 3))),
         (prev_clip, max(0.0, round(p_dur - 0.05, 3))),
@@ -156,7 +175,8 @@ def make_join_sheet(prev_clip: Path, next_clip: Path, out_png: Path, tile_w: int
     return {'join_sheet': str(out_png.resolve()), 'prev': str(prev_clip), 'next': str(next_clip)}
 
 
-def match_returns(plan_csv: Path, folder: Path, verify: bool = True, variant: str | None = None) -> int:
+def match_returns(plan_csv: Path, folder: Path, verify: bool = True, levels: bool = False,
+                  variant: str | None = None, min_dim: int = 720) -> int:
     if not folder.is_dir():
         raise ValueError('Return path for --match must be a directory.')
     plan = {}
@@ -185,44 +205,65 @@ def match_returns(plan_csv: Path, folder: Path, verify: bool = True, variant: st
     if not plan:
         raise ValueError('Expected.csv contains no takes.')
 
+    all_files = candidates(folder)
+    gen_groups: dict[str, list[Path]] = {}
     groups: dict[str, list[Path]] = {}
-    for fp in candidates(folder):
+    for fp in all_files:
         groups.setdefault(fp.stem.casefold(), []).append(fp)
+        gid = extract_gen_id(fp)
+        if gid:
+            gen_groups.setdefault(gid, []).append(fp)
 
     writer = csv.writer(sys.stdout)
-    writer.writerow(['id', 'kind', 'target_s', 'actual_s', 'delta_s', 'status', 'file'])
+    writer.writerow(['id', 'kind', 'target_s', 'actual_s', 'delta_s', 'dimensions', 'lufs_i', 'warnings', 'status', 'file'])
     error = False
     for key, (name, kind, duration, required, native) in plan.items():
         hits = groups.pop(key, [])
         prefix = [protect_cell(name), kind, duration]
         if not hits:
-            writer.writerow(prefix + ['', '', 'missing' if required else 'optional', ''])
+            writer.writerow(prefix + ['', '', '', '', '', 'missing' if required else 'optional', ''])
             error |= required
             continue
         if len(hits) > 1:
-            writer.writerow(prefix + ['', '', 'choose version',
+            writer.writerow(prefix + ['', '', '', '', 'MULTIPLE_FILES', 'choose version',
                                       protect_cell(' | '.join(str(p.relative_to(folder)) for p in hits))])
             error = True
             continue
         fp = hits[0]
         rel = protect_cell(fp.relative_to(folder).as_posix())
         try:
-            info = inspect(fp, verify=verify)
+            info = inspect(fp, verify=verify, levels=levels, min_dim=min_dim)
             if not info['video' if kind == 'video' else 'audio']:
                 raise ValueError('Expected media stream missing.')
             if native and not info['audio']:
-                raise ValueError('Native speech requested but video has no audio track.')
+                raise ValueError('Native audio expected but video has no audio track.')
+            warns = [w for w in [info.get('warnings', '')] if w]
+            gid = info.get('gen_id', '')
+            if gid and len(gen_groups.get(gid, [])) > 1:
+                warns.append(f'DUPLICATE_GEN_ID({gid})')
             actual = info['seconds']
             delta = round(actual - duration, 3)
             status = 'on length' if abs(delta) < 0.1 else ('longer' if delta > 0 else 'shorter')
-            writer.writerow(prefix + [actual, delta, status, rel])
+            writer.writerow(prefix + [actual, delta, info['dimensions'], info.get('lufs_i', ''), '; '.join(warns), status, rel])
         except (OSError, ValueError) as exc:
-            writer.writerow(prefix + ['', '', 'inspect manually', rel])
+            writer.writerow(prefix + ['', '', '', '', '', 'inspect manually', rel])
             print(f'{name} • {exc}', file=sys.stderr)
             error = True
+
     for paths in groups.values():
         for fp in paths:
-            writer.writerow([protect_cell(fp.stem), '', '', '', '', 'unmapped',
+            gid = extract_gen_id(fp)
+            warns = []
+            try:
+                info = inspect(fp, verify=False, min_dim=min_dim)
+                if info.get('warnings'):
+                    warns.append(info['warnings'])
+                dims = info['dimensions']
+            except ValueError:
+                dims = ''
+            if gid and len(gen_groups.get(gid, [])) > 1:
+                warns.append(f'DUPLICATE_GEN_ID({gid})')
+            writer.writerow([protect_cell(fp.stem), '', '', '', '', dims, '', '; '.join(warns), 'unmapped',
                              protect_cell(fp.relative_to(folder).as_posix())])
     return int(error)
 
@@ -233,6 +274,7 @@ def main() -> int:
     ap.add_argument('--hash', action='store_true', help='Compute SHA-256 and flag duplicates.')
     ap.add_argument('--verify', action='store_true', help='Full FFmpeg decode check.')
     ap.add_argument('--levels', action='store_true', help='Measure integrated LUFS and true peak.')
+    ap.add_argument('--min-dim', type=int, default=720, help='Flag videos whose shorter dimension is below this (default 720).')
     ap.add_argument('--csv', type=Path, help='Write inventory CSV to a new path.')
     ap.add_argument('--match', type=Path, help='Match returned folder against Expected.csv.')
     ap.add_argument('--variant', help='With --match, check only rows matching this variant ID.')
@@ -245,11 +287,11 @@ def main() -> int:
             if not args.path.is_file():
                 raise ValueError('--qa-sheet requires a single video file as path.')
             res = (make_join_sheet(args.path, args.join_next, args.qa_sheet)
-                   if args.join_next else make_qa_sheet(args.path, args.qa_sheet))
+                   if args.join_next else make_qa_sheet(args.path, args.qa_sheet, verify=args.verify, levels=args.levels))
             print(json.dumps(res, indent=2, ensure_ascii=False))
             return 0
         if args.match:
-            return match_returns(args.match, args.path, verify=True, variant=args.variant)
+            return match_returns(args.match, args.path, verify=True, levels=args.levels, variant=args.variant, min_dim=args.min_dim)
 
         found = candidates(args.path)
         if not found:
@@ -257,12 +299,20 @@ def main() -> int:
         base = args.path if args.path.is_dir() else args.path.parent
         if args.csv and (args.csv.exists() or args.csv.suffix.lower() != '.csv'):
             ap.error('Use a new .csv path for --csv.')
+        gen_counts: dict[str, int] = {}
+        for fp in found:
+            gid = extract_gen_id(fp)
+            if gid:
+                gen_counts[gid] = gen_counts.get(gid, 0) + 1
         rows, seen, errors = [], {}, 0
         for fp in found:
             rel = fp.relative_to(base).as_posix()
             row = {'file': rel}
             try:
-                row.update(inspect(fp, args.verify, args.levels, args.hash))
+                row.update(inspect(fp, args.verify, args.levels, args.hash, min_dim=args.min_dim))
+                gid = row.get('gen_id', '')
+                if gid and gen_counts.get(gid, 0) > 1:
+                    row['warnings'] = '; '.join(x for x in (row.get('warnings', ''), f'DUPLICATE_GEN_ID({gid})') if x)
                 if args.hash:
                     k = row['sha256']
                     if k in seen:
@@ -282,7 +332,9 @@ def main() -> int:
         finally:
             if args.csv:
                 out.close()
-        print(f'{len(rows)} file(s), {errors} error(s), {sum("duplicate_of" in r for r in rows)} duplicate(s).',
+        low_res = sum('LOW_RES(' in r.get('warnings', '') for r in rows)
+        dupes = sum('DUPLICATE_GEN_ID(' in r.get('warnings', '') for r in rows)
+        print(f'{len(rows)} file(s), {errors} error(s), {low_res} low-res warning(s), {dupes} duplicate-gen warning(s).',
               file=sys.stderr)
         return int(errors > 0)
     except (OSError, ValueError) as exc:

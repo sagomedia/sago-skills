@@ -1,84 +1,91 @@
-# Ad Director Craft, Lateral-Reference Psychology & Cold-Viewer Clarity
+# Clarity-First Commercial Craft, Project Truth & AI-Shootable Scripting
 
-Load this reference at **Gate 01 (Discover & Spine)**, **Gate 02 (Pitch)**, and **Gates 03–04 (Screenplay & Visual Lock)**.
-
----
-
-## 1. Talk Like an Ad Director & Verify Brand Truth (Gate 01)
-
-Never open with an intake form. Infer what is visible from links/files, then open with three beats:
-1. **Human tension in one sentence:** Who hesitates, and why?
-2. **A provisional angle you can defend.**
-3. **1–2 high-impact questions** — always including a **Taste Anchor** question (*"Is there one unexpected outside-category clip, comedy beat, movie scene, or reel whose rhythm you want to steal?"*).
-
-**Brand Identity Verification Hierarchy (prevent stale-palette errors):**
-1. Creator-uploaded current logo / brand kit (**highest authority**).
-2. Active primary brand profile / LinkedIn / live site header.
-3. Old promo videos (**lowest authority** — never treat an old video's colors or spelling as current brand truth without asking).
-
-**Creator Review Language & Primary-First Sequencing:**
-- Confirm and match the creator's preferred **review language** in chat (e.g., concise Tamil/Tanglish story beats even if an English variant is also planned).
-- For multi-format/multi-language requests (e.g., WhatsApp 9:16 Tamil + LinkedIn 16:9 English), warn honestly about quota doubling and default to **Primary Film first (end-to-end) → Secondary Variant second**.
+Load this reference at **Gate 01 (Project Truth)**, **Gate 02 (Concepts)**, and **Gate 03 (Script & Clarity)**.
 
 ---
 
-## 2. The "Borrowed Spine" Lateral-Reference Engine (Beat AI Mode Collapse)
+## 1. Gate 01 — Deep Project Understanding Before Any Creative Idea
 
-Researching same-category software/SMB ad articles (`"read"` summaries) drives AI straight into RLHF typicality bias — the safe, forgettable average of the category (warm acoustic guitar wallpaper + feature montage).
+Before proposing a single creative twist, establish what the customer actually buys and what the creator actually wants made. Extract what is visible from links/files first, then ask ONLY the consequential missing questions in one short turn:
 
-**Why an unexpected outside-category reference works psychologically:**
-1. Pulls the model out of generic category averaging into a well-learned orthogonal grammar (e.g., *Vadivelu comedy pause-and-punch*, *heist snap-cut*, *magic reveal*, *street tea-stall banter*).
-2. Hits **MAYA ("Most Advanced Yet Acceptable")**: breaks viewer expectation moderately and resolves cleanly.
-3. **Improves comprehension and soul together:** Viewers already know how to read a comedy beat or heist reveal — so the borrowed rhythm tells them *where the setup is, when the pause lands, and where to look for the payoff*.
-
-### Gate 01 Lateral Spine Protocol
-1. **Creator Taste Anchor first:** Ask the creator for 1 unexpected non-category reference, OR propose **3 radically non-category video spines** (actually watched or well-known physical/film grammars — never blog summaries of competitors).
-2. **Deconstruct into a `SpineCard` (mechanics, never surface mimicry):**
-   - **3 borrowed beats:** Exact hook timing (`0–3s`), tension build, turn/reversal beat, and payoff.
-   - **Information-gap timing:** When does the viewer know the secret vs. the character? (Dramatic irony beats a 43-second riddle.)
-   - **Sound & silence mechanics:** Where is music **OFF** (cold open), where does a ≥0.25s dead-air pause sit, and what physical contact sound cues the drop?
-   - **Safe cliché explicitly killed:** Name the obvious stock-ad version this spine refuses to make.
-3. **Label all sources honestly** (`watched-lateral`, `creator-ref`, `watched`, `read`). Never pass text-read SaaS articles as visual observation.
-
----
-
-## 3. Judging Competing Treatments (Gate 02)
-
-### One Problem, One Business Default (<60s)
-Viewers hold ~4 cognitive chunks at once. Packing 3 unrelated businesses, 6 strangers, and 3 numbers into 45 seconds turns a brand film into an unintelligible portfolio reel.
-- **Default:** **1 protagonist + 1 business + 1 unmistakable pain → transformation.** (Optional 2-second visual echoes only AFTER the core mechanism is already crystal clear.)
-- **Override:** Only split into an anthology if the creator explicitly asks for multiple verticals AND each beat visibly repeats the same obvious product action.
-
-### Five Kill Tests (Any Failure Sends the Pitch Back In Place)
-1. **3-Second Frame Lock:** A face, stakes, or clear question by second 3 — stops a muted thumb on frame 1.
-2. **≤15-Second Clarity Lock:** By `00:15` (or 35% runtime), a cold stranger knows what is broken and what the product is doing.
-3. **Visible Causal Bridge (Competitor Swap Test):** Does the product visibly *do* the transformation on screen (`Action → Mechanism → Outcome`), not teleport from paper to a phone?
-4. **AI Shootability:** ≤2 hard physical/text shots on the critical path; complex UI uses clean cutaways or real captures.
-5. **Cultural Authenticity:** Native dialect, wardrobe, natural South Indian skin tone, lived-in shop/home textures.
-
-**Diversity check:** If competing models converge on the same prop/hook, send the weaker duplicate back *in place* before presenting. Never add an unsolicited director story or silent hybrid.
+1. **Buyer Card (1 sentence + top 3 purchase checks):** Who buys this, in which town, and what 3 real things do they verify before paying?
+   - *Local plot buyer (e.g., Tirunelveli):* DTCP/RERA approval, exact location & commute (school/road/bus stand), price/loan & site visit.
+   - *Local gold shopper (e.g., Madurai / Tirunelveli):* 916/BIS hallmark, making/wastage (*சேதாரம்*) or custom design capability, trusted family shop.
+   - *SMB software/service buyer:* Exact daily pain removed, visible proof of the workflow working, price/demo contact.
+2. **Exact Creator Format Request (quoted verbatim):** Quote the creator's own words (e.g., *"fast-paced After Effects / Premiere reel TV ad showcasing their places"*). Never overwrite an editing-style request with a comedy skit.
+3. **Classify Three Decisions Explicitly:**
+   - **`project_type`:** `spec-pitch` (fast prospect demo) | `client-final` (paid/broadcast release) | `social-reel`
+   - **`creative_mode`:** `showcase` (DEFAULT) | `one-twist-story` (ONLY if creator asks for comedy/story/emotional)
+   - **`edit_owner`:** `agent-edits-pitch` (default for `spec-pitch`) | `human-nle-finish` (default for `client-final`)
+4. **Explicit Sound Decisions:** Lock `voiceover` (e.g., `tamil-female-narration` or explicit `none`) and `music` (`google-lyria` or explicit `none`) up front—never leave them blank and accidentally produce a dry silent ad.
+5. **Brand Identity Hierarchy:** (1) Creator-uploaded logo/kit → (2) Active live website/social header → (3) Old videos (lowest authority—always confirm before reusing old colors).
+6. **Lock `PROJECT-BRIEF.md` via `gate.py lock`:** Paste the locked `PROJECT TRUTH` block verbatim into EVERY downstream prompt (pitches, scripts, visuals, Flow, Voice, Music, Edit). Blind cold-viewer tests are the ONLY deliberate exception.
 
 ---
 
-## 4. Cold-Viewer Clarity, Dialogue & Tension Curve (Gate 03)
+## 2. Mode Router & Hard 30-Second Clarity Caps (Kill Metaphor Overload)
 
-Models that read your director notes fall for **curse-of-knowledge blindness**: they praise clever metaphors that leave a cold viewer baffled for 43 seconds. Anti-demo-speak rules can also over-correct into vagueness if every carrier of meaning is stripped away.
+**Category familiarity is how ordinary viewers recognize and trust an ad.** Fix generic ads with **real specifics** (real photos, real places, real numbers, crisp pacing, authentic local voice)—NOT with bizarre riddles.
 
-### Mandatory Gate 03 Screenplay Checks
-1. **Two-Layer Separation (Screen Layer vs. Intent Layer):** Write the screenplay so every shot lists *literally what is seen and heard* separately from *what you hope it means*. Send ONLY the Screen Layer to an **unbriefed Blind Cold-Viewer thread** ([bb.md](bb.md#3-gate-03--blind-cold-viewer-script-test--dialect-check)).
-2. **One Clear Line Allowed:** Ban coworkers explaining familiar tools to each other ("demo-speak"), **but allow ONE unmistakable spoken or on-screen line** by the halfway mark that names the benefit cleanly. Clarity beats cleverness.
-3. **Visible Causal Bridge:** Never cut straight from a handwritten list to an unexplained finished screen. Show the physical trigger (*snap photo → tap Send → estimate appears*).
-4. **Phonetic Brand Pronunciation Check:** Spell and test how TTS will actually pronounce the brand in the target language (e.g., never let Tamil TTS read `SAGO` as `"சகோ"` / "bro"!).
-5. **No Fake-Ad Disclaimer on Hero Proof:** Never stamp `"For illustration only"` across hero product shots — it repeatedly signals to the viewer that the ad is fake. Use honest real captures or clean graphic cutaways.
-6. **Mandatory Tension & Silence Curve + Explicit Soundtrack Choice:**
-   - State soundtrack choice visibly (*"Music: Google Lyria"* or *"Score-free"*).
-   - Plot exact **silence windows** (e.g., *00:00–00:08 cold open zero music → 0.25s silence → Lyria drops ON physical pen click → music pulls OUT before closing callback*). **A flat wall-to-wall music bar fails Gate 03 automatically.**
+### Mode A: `SHOWCASE` (DEFAULT — Real Estate, Jewellery, Retail, SaaS, Promos, Fast Reels)
+| Window (30s) | What MUST Happen |
+|---|---|
+| **0–3s** | The real product/place at its strongest (hero push, real site/item) **+ spoken AND on-screen: Brand + What it is + Where** |
+| **3–22s** | **≤3 concrete proof points** (≥3s each, 1 spoken VO line + 1 ≤5-word label: real distance, real feature, real workflow, real craft) |
+| **22–30s** | **Offer + Location + Phone / WhatsApp / Visit CTA**, held ≥4–5s, spoken once, with Brand spoken a second time |
+
+- Fast cuts are fine (10–15 energetic cuts), provided there is **1 promise, ≤3 proofs, and 0 metaphors**.
+- **Music:** Wall-to-wall beat-synced Lyria music ducked cleanly under Tamil/local VO is **correct** here.
+- **Optional Editing Reference:** Borrow **pace, transitions, kinetic typography, and music energy ONLY**—never let a style reference invent a story premise.
+
+### Mode B: `ONE-TWIST STORY` (ONLY When Creator Explicitly Requests Story / Comedy)
+- **Max 1 location (+ end card)** or at most 2 cuts; **≤2 speaking characters**; **exactly 3 beats**: Setup (`0–8s`) → Twist (`8–20s`) → Product Payoff + Spoken Offer (`20–30s`).
+- The product MUST appear by **second 6** and directly *cause* the twist. The twist must read from **one still frame**.
+- **Hard Bans in 30s:**
+  - Object-decoding riddles (*two chillies = asymmetric moustache*, *brass weight = tilted scale*).
+  - Withheld-secret "dramatic irony" (*"we see it first, 0.4s hush"*).
+  - Multi-step gags or 10+ beat mini-movies squeezed into 30 seconds.
+  - Multi-business portfolio anthologies (stick to 1 business + 1 offer).
+
+### Universal Hard Caps (30s Film — Halve for 15s)
+| Rule | Hard Cap |
+|---|---|
+| Concepts the viewer must decode | **1** (zero stacked twists) |
+| Proof points (Showcase) / Beats (Story) | **≤3** |
+| Locations (Story mode) | **1** (+ end card) |
+| Brand spoken aloud | **≥2×** (by 3s and at close), unless creator explicitly chooses silent |
+| Spoken VO / dialogue | **Mandatory (~≤45 Tamil words / ~≤65 English words)**; measure actual TTS before final lock |
+| On-screen text cards | **≤6 cards**, ≤5 words each, ≥1.5s readable hold; phone/CTA held ≥4s |
+| Deliberate silence | Optional, at most 1 pause ≤0.3s, **never in the first 10s** |
+| Screenshot Test | Stills at **2s, 12s, and 26s** each immediately show *what is being sold* |
 
 ---
 
-## 5. High-Craft Visual Lock & 15s Multi-Shot Directing (Gates 03–04)
+## 3. Gate 02 — Three Grounded Concept Routes (Respect Creator's Request)
 
-- **Visual Bible (1 page):** Aspect (`16:9`/`9:16`), focal vocabulary (`24/35/50/85mm`), motivated practical light (window, tube light, lamp), 3 world colors + restrained brand accent, natural pores/grain, zero plastic sheen.
-- **One actor per identity sheet:** Build 3-panel sheets only for 1–2 hero leads; use single clean plates (`ing_char_*`) for brief faces. Never put 2 actors on one reference plate.
-- **Motivated motion (`subject + one physical verb + one camera move`):** Never chain *"and then"* inside one beat. Keep prompt metadata (like `"50mm"` lens tags) cleanly separated from physical paper/prop descriptions so generators don't print `"50MM REPORT"` onto documents!
-- **15s Multi-Shot Packing (Flow Omni 1.2 Flash & Muse Video 2):** Pack 3–4 related beats of one scene (`0–5s / 5–10s / 10–15s`), repeat `@` anchors + exact wardrobe in EVERY timestamp block, max **1 speaker per 15s clip**, avoid intricate finger physics in the 7–10s middle zone (put hero hand/prop interactions on dedicated 4–8s Veo 3.1 Start/End takes).
+Never push models into competing on weird props. Every pitch round must include:
+- **Route A — Direct Showcase:** Delivers the creator's exact requested editing style/format straight up with zero metaphor.
+- **Route B — Simple Human Benefit:** One everyday buyer moment proving one concrete benefit in 3 beats.
+- **Route C — Optional Clean Creative Hook:** A sharper visual hook that STILL makes Brand + Product + Offer unmistakable by 3–6s.
+
+**Do not punish convergence on the obvious right answer.** Reject a pitch ONLY if it breaks the 30s caps, ignores `creator_request`, or depends on unshootable physics.
+
+---
+
+## 4. Gate 03 — AI-Shootable Physics Filter & Buyer Clarity Check
+
+Run this **before** locking the screenplay or generating a single image:
+
+| REJECT on the Critical Path (AI Video Breaks These) | REPLACE With (AI Nails These in 1 Take) |
+|---|---|
+| Finger permanently deforming/bending half a moustache or hair | Recognition glance, proud smile, clean product close-up |
+| Rear-trailing measuring tape / rope behind a walking body | Clean stride without trailing prop + editorial wipe transition |
+| Mirrored left-vs-right asymmetry required across multiple cuts | Distinct overall silhouette / unmistakable single shape |
+| Tiny finger-on-photo alignment or sketch morphing into metal | Prearranged clean compositions separated by a hard cut |
+| Synthetic 3D drone orbit stitching unrelated photos together | Separate anchored real-photo shots matched rhythmically in edit |
+
+**One-Action Rule:** Max **1 subject + 1 primary physical verb + 1 motivated camera move** per beat. If a tiny physical glitch ruins comprehension of the ad, rewrite the beat now—Start/End frames do NOT guarantee physical causality.
+
+**Phonetic & Clarity Lock:**
+- Maintain a 4-column table for every brand and town name: `Written | Spoken Tamil/Local | Phonetic Guide | Auditioned (Y/N)` (e.g., prevent `SAGO` → `"சகோ"` / bro, verify complex doubled consonants in town and shop names).
+- Never stamp `"For illustration only"` across hero product shots (breaks trust). For `spec-pitch`, label the preview cleanly in the header/delivery note instead.

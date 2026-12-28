@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Build an editable NLE Handoff Package from a multimodal ShotLog.json.
+"""Build an editable NLE Handoff Package from a multimodal ShotLog.json (v5).
 
-Instead of blind FFmpeg concatenation, this helper:
-1. Slices multi-shot Flow/Muse clips into normalized sub-clips WITH configurable
-   head/tail handles (default +0.5s) AND untouched native clip audio preserved.
-2. Copies clean separate Voice (TTS), un-ducked Lyria Music, and Proof Overlays.
-3. Emits a standards-valid FCPXML 1.9 timeline (Timeline.fcpxml) that opens cleanly
-   in DaVinci Resolve, Final Cut Pro, Premiere Pro, and CapCut — with V1/A1 primary
-   sub-clips, V2 overlays, A2 voice, A3 music, and timeline markers.
-4. Emits a crisp 1-page CUT-SHEET.md + machine-readable handoff-manifest.json.
+v5 Improvements:
+- Standardized ShotLog adapter: accepts BOTH `clips[]` AND live shot-logger `files[]`
+  (with `usable_ranges` / `edit_decisions`) without needing bridge scripts.
+- Optional screenplay sequence verification (`expected_order[]`) so punchlines never
+  land before their setup/reveal.
+- Slices multi-shot clips into normalized sub-clips WITH configurable handles (default ±0.5s)
+  and 48kHz stereo native clip audio preserved (never blind `-an`).
+- Emits standards-valid FCPXML 1.9 (`Timeline.fcpxml`) + 1-page `CUT-SHEET.md` + manifest.
 """
 from __future__ import annotations
 
@@ -74,13 +74,73 @@ def sec_to_frames(sec: float, fps: int) -> int:
 
 
 def frames_to_fcptime(frames: int, fps: int) -> str:
-    if frames <= 0:
-        return "0s"
-    return f"{frames}/{fps}s"
+    return "0s" if frames <= 0 else f"{frames}/{fps}s"
 
 
 def file_uri(path: Path) -> str:
     return "file://" + quote(str(path.resolve()), safe="/:")
+
+
+def normalize_shotlog_clips(spec: dict) -> list[dict]:
+    """Adapt either clips[] OR live shot-logger files[] (with usable_ranges / edit_decisions)."""
+    if isinstance(spec.get("clips"), list) and spec["clips"]:
+        return spec["clips"]
+    files = spec.get("files")
+    if not isinstance(files, list) or not files:
+        raise ValueError("ShotLog must contain a non-empty clips[] or files[] list.")
+    # If edit_decisions[] explicitly defines timeline order, honor it
+    decisions = spec.get("edit_decisions")
+    if isinstance(decisions, list) and decisions:
+        file_map = {}
+        for f in files:
+            for k in (f.get("id"), f.get("job_id"), f.get("name")):
+                if k:
+                    file_map[str(k)] = f
+        out = []
+        for idx, d in enumerate(decisions, 1):
+            ref = file_map.get(str(d.get("file_id") or d.get("job_id") or d.get("id") or ""), {})
+            src = d.get("source") or ref.get("source") or ref.get("file") or ref.get("path")
+            if not src:
+                raise ValueError(f"edit_decisions[{idx}] missing source path.")
+            out.append({
+                "id": d.get("id") or f"C{idx:02d}",
+                "source": src,
+                "in_s": d.get("in_s", 0.0),
+                "out_s": d.get("out_s"),
+                "role": d.get("role") or ref.get("role") or "",
+                "keep_native_audio": d.get("keep_native_audio", ref.get("keep_native_audio", True)),
+                "native_foley_note": d.get("native_foley_note") or ref.get("native_foley_note") or "",
+                "crop_note": d.get("crop_note") or ref.get("crop_note") or "",
+                "markers": d.get("markers") or [],
+            })
+        return out
+
+    # Otherwise expand files[] usable_ranges
+    out = []
+    for f_idx, f in enumerate(files, 1):
+        src = f.get("source") or f.get("file") or f.get("path")
+        if not src:
+            continue
+        if f.get("verdict") == "reject" or f.get("skip") is True:
+            continue
+        ranges = f.get("usable_ranges") or [{"in_s": f.get("in_s", 0.0), "out_s": f.get("out_s")}]
+        for r_idx, rng in enumerate(ranges, 1):
+            base_id = str(f.get("id") or f.get("job_id") or f"F{f_idx:02d}")
+            cid = base_id if len(ranges) == 1 else f"{base_id}_r{r_idx}"
+            out.append({
+                "id": rng.get("id") or cid,
+                "source": src,
+                "in_s": rng.get("in_s", rng.get("start_s", 0.0)),
+                "out_s": rng.get("out_s", rng.get("end_s")),
+                "role": rng.get("role") or f.get("role") or "",
+                "keep_native_audio": rng.get("keep_native_audio", f.get("keep_native_audio", True)),
+                "native_foley_note": rng.get("native_foley_note") or f.get("native_foley_note") or "",
+                "crop_note": rng.get("crop_note") or f.get("crop_note") or "",
+                "markers": rng.get("markers") or f.get("markers") or [],
+            })
+    if not out:
+        raise ValueError("No usable clips found in ShotLog files[].")
+    return out
 
 
 def slice_subclip(
@@ -129,12 +189,27 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
     spec = json.loads(shotlog_path.read_text(encoding="utf-8-sig"))
     if not isinstance(spec, dict):
         raise ValueError("ShotLog JSON must be an object.")
-    clips = spec.get("clips") or []
-    if not clips:
-        raise ValueError("ShotLog must contain at least one entry in clips[].")
+    clips = normalize_shotlog_clips(spec)
+
+    # Validate explicit screenplay order if supplied (prevents punchline-before-reveal errors!)
+    expected_order = spec.get("expected_order")
+    order_verified = False
+    if isinstance(expected_order, list) and expected_order:
+        actual_ids = [safe_name(str(c.get("id") or "")) for c in clips]
+        positions = []
+        for eid in expected_order:
+            s_eid = safe_name(str(eid))
+            if s_eid in actual_ids:
+                positions.append((s_eid, actual_ids.index(s_eid)))
+        if [p[1] for p in positions] != sorted(p[1] for p in positions):
+            raise ValueError(
+                f"SEQUENCE ORDER ERROR: ShotLog clip order {actual_ids} violates expected_order {expected_order}. "
+                "Fix story order before exporting FCPXML."
+            )
+        order_verified = True
 
     base = shotlog_path.resolve().parent
-    project_name = str(spec.get("project_name") or "SAGO Commercial NLE Handoff").strip()
+    project_name = str(spec.get("project_name") or "Commercial NLE Handoff").strip()
     fps = int(spec.get("fps") or 24)
     width = int(spec.get("width") or 1080)
     height = int(spec.get("height") or 1920)
@@ -164,8 +239,8 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
         if not src_info["has_video"]:
             raise ValueError(f"Clip {cid}: source has no video stream: {src}")
         src_dur = src_info["duration"]
-        in_s = float(c.get("in_s", 0.0))
-        out_s = float(c.get("out_s", src_dur))
+        in_s = float(c.get("in_s") if c.get("in_s") is not None else 0.0)
+        out_s = float(c.get("out_s") if c.get("out_s") is not None else src_dur)
         if in_s < 0 or out_s <= in_s or out_s > src_dur + 0.25:
             raise ValueError(f"Clip {cid}: invalid range [{in_s}, {out_s}] for source duration {src_dur:.2f}s.")
         out_s = min(out_s, src_dur)
@@ -179,15 +254,9 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
 
         dst = subclips_dir / f"{idx:02d}_{cid}.mp4"
         sub_info = slice_subclip(
-            src=src,
-            dst=dst,
-            start_s=ext_in,
-            end_s=ext_out,
-            width=width,
-            height=height,
-            fps=fps,
-            keep_native_audio=keep_audio,
-            has_audio=src_info["has_audio"],
+            src=src, dst=dst, start_s=ext_in, end_s=ext_out,
+            width=width, height=height, fps=fps,
+            keep_native_audio=keep_audio, has_audio=src_info["has_audio"],
         )
         exported_clips.append({
             "index": idx,
@@ -239,33 +308,23 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
     music_stems = copy_stems(spec.get("music_stems") or [], music_dir, "music")
     overlays = copy_stems(spec.get("overlays") or [], overlays_dir, "overlay")
 
-    # Build FCPXML 1.9 timeline
     fcpxml = ET.Element("fcpxml", version="1.9")
     resources = ET.SubElement(fcpxml, "resources")
     ET.SubElement(
-        resources,
-        "format",
-        id="r1",
-        name=f"FFVideoFormat{width}x{height}p{fps}",
-        frameDuration=f"1/{fps}s",
-        width=str(width),
-        height=str(height),
-        colorSpace="1-1-1 (Rec. 709)",
+        resources, "format", id="r1",
+        name=f"FFVideoFormat{width}x{height}p{fps}", frameDuration=f"1/{fps}s",
+        width=str(width), height=str(height), colorSpace="1-1-1 (Rec. 709)",
     )
 
     rid = 2
     clip_rids: dict[str, str] = {}
     for ec in exported_clips:
-        ref = f"r{rid}"
-        rid += 1
+        ref = f"r{rid}"; rid += 1
         clip_rids[ec["id"]] = ref
         attrs = {
-            "id": ref,
-            "name": ec["id"],
-            "start": "0s",
+            "id": ref, "name": ec["id"], "start": "0s",
             "duration": frames_to_fcptime(sec_to_frames(ec["file_duration_s"], fps), fps),
-            "hasVideo": "1",
-            "format": "r1",
+            "hasVideo": "1", "format": "r1",
         }
         if ec["has_native_audio"]:
             attrs.update({"hasAudio": "1", "audioSources": "1", "audioChannels": "2", "audioRate": "48000"})
@@ -275,37 +334,23 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
     stem_rids: dict[str, str] = {}
     for group in (voice_stems, music_stems):
         for st in group:
-            ref = f"r{rid}"
-            rid += 1
+            ref = f"r{rid}"; rid += 1
             stem_rids[st["id"]] = ref
             asset = ET.SubElement(
-                resources,
-                "asset",
-                id=ref,
-                name=st["id"],
-                start="0s",
+                resources, "asset", id=ref, name=st["id"], start="0s",
                 duration=frames_to_fcptime(sec_to_frames(st["file_duration_s"], fps), fps),
-                hasAudio="1",
-                audioSources="1",
-                audioChannels="2",
-                audioRate="48000",
+                hasAudio="1", audioSources="1", audioChannels="2", audioRate="48000",
             )
             ET.SubElement(asset, "media-rep", kind="original-media", src=file_uri(Path(st["file"])))
 
     overlay_rids: dict[str, str] = {}
     for ov in overlays:
-        ref = f"r{rid}"
-        rid += 1
+        ref = f"r{rid}"; rid += 1
         overlay_rids[ov["id"]] = ref
         asset = ET.SubElement(
-            resources,
-            "asset",
-            id=ref,
-            name=ov["id"],
-            start="0s",
+            resources, "asset", id=ref, name=ov["id"], start="0s",
             duration=frames_to_fcptime(sec_to_frames(ov["duration_s"], fps), fps),
-            hasVideo="1",
-            format="r1",
+            hasVideo="1", format="r1",
         )
         ET.SubElement(asset, "media-rep", kind="original-media", src=file_uri(Path(ov["file"])))
 
@@ -314,18 +359,11 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
     event = ET.SubElement(library, "event", name=project_name)
     project = ET.SubElement(event, "project", name=f"{project_name} — Human Finish")
     sequence = ET.SubElement(
-        project,
-        "sequence",
-        format="r1",
-        duration=frames_to_fcptime(total_frames, fps),
-        tcStart="0s",
-        tcFormat="NDF",
-        audioLayout="stereo",
-        audioRate="48k",
+        project, "sequence", format="r1", duration=frames_to_fcptime(total_frames, fps),
+        tcStart="0s", tcFormat="NDF", audioLayout="stereo", audioRate="48k",
     )
     spine = ET.SubElement(sequence, "spine")
 
-    # Place V1+A1 primary clips and keep track of their timeline frame windows
     cursor_frames = 0
     clip_elems: list[tuple[int, int, int, ET.Element]] = []
     for ec in exported_clips:
@@ -334,44 +372,22 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
         ec["timeline_start_s"] = round(cursor_frames / fps, 3)
         ec["timeline_end_s"] = round((cursor_frames + dur_f) / fps, 3)
         el = ET.SubElement(
-            spine,
-            "asset-clip",
-            name=ec["id"],
-            ref=clip_rids[ec["id"]],
+            spine, "asset-clip", name=ec["id"], ref=clip_rids[ec["id"]],
             offset=frames_to_fcptime(cursor_frames, fps),
             start=frames_to_fcptime(start_f, fps),
             duration=frames_to_fcptime(dur_f, fps),
             audioRole="effects",
         )
         if ec["native_foley_note"]:
-            ET.SubElement(
-                el,
-                "marker",
-                start=frames_to_fcptime(start_f, fps),
-                duration=f"1/{fps}s",
-                value=f"FOLEY: {ec['native_foley_note'][:90]}",
-                note=ec["native_foley_note"],
-            )
+            ET.SubElement(el, "marker", start=frames_to_fcptime(start_f, fps), duration=f"1/{fps}s",
+                          value=f"FOLEY: {ec['native_foley_note'][:90]}", note=ec["native_foley_note"])
         if ec["crop_note"]:
-            ET.SubElement(
-                el,
-                "marker",
-                start=frames_to_fcptime(start_f, fps),
-                duration=f"1/{fps}s",
-                value=f"FRAME NOTE: {ec['crop_note'][:90]}",
-                note=ec["crop_note"],
-            )
+            ET.SubElement(el, "marker", start=frames_to_fcptime(start_f, fps), duration=f"1/{fps}s",
+                          value=f"FRAME NOTE: {ec['crop_note'][:90]}", note=ec["crop_note"])
         for mk in ec["markers"]:
             rel_s = max(0.0, float(mk.get("at_s") or 0.0))
-            mk_f = start_f + sec_to_frames(rel_s, fps)
-            ET.SubElement(
-                el,
-                "marker",
-                start=frames_to_fcptime(mk_f, fps),
-                duration=f"1/{fps}s",
-                value=str(mk.get("name") or "BEAT"),
-                note=str(mk.get("note") or ""),
-            )
+            ET.SubElement(el, "marker", start=frames_to_fcptime(start_f + sec_to_frames(rel_s, fps), fps),
+                          duration=f"1/{fps}s", value=str(mk.get("name") or "BEAT"), note=str(mk.get("note") or ""))
         clip_elems.append((cursor_frames, cursor_frames + dur_f, start_f, el))
         cursor_frames += dur_f
 
@@ -383,71 +399,43 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
         last_start, _, last_local_start, last_el = clip_elems[-1]
         return last_el, last_local_start + max(0, tf - last_start)
 
-    # Attach V2 Overlays (lane=+1), A2 Voice (lane=-1), A3 Music (lane=-2)
     for ov in overlays:
         parent, local_off = attach_to_spine(ov["timeline_start_s"])
-        ov_el = ET.SubElement(
-            parent,
-            "asset-clip",
-            name=ov["id"],
-            ref=overlay_rids[ov["id"]],
-            lane="1",
-            offset=frames_to_fcptime(local_off, fps),
-            start="0s",
-            duration=frames_to_fcptime(max(1, sec_to_frames(ov["duration_s"], fps)), fps),
-        )
+        ov_el = ET.SubElement(parent, "asset-clip", name=ov["id"], ref=overlay_rids[ov["id"]], lane="1",
+                              offset=frames_to_fcptime(local_off, fps), start="0s",
+                              duration=frames_to_fcptime(max(1, sec_to_frames(ov["duration_s"], fps)), fps))
         if ov["note"]:
             ET.SubElement(ov_el, "note").text = ov["note"]
-
     for vs in voice_stems:
         parent, local_off = attach_to_spine(vs["timeline_start_s"])
-        ET.SubElement(
-            parent,
-            "asset-clip",
-            name=vs["id"],
-            ref=stem_rids[vs["id"]],
-            lane="-1",
-            offset=frames_to_fcptime(local_off, fps),
-            start="0s",
-            duration=frames_to_fcptime(max(1, sec_to_frames(vs["duration_s"], fps)), fps),
-            audioRole="dialogue",
-        )
-
+        ET.SubElement(parent, "asset-clip", name=vs["id"], ref=stem_rids[vs["id"]], lane="-1",
+                      offset=frames_to_fcptime(local_off, fps), start="0s",
+                      duration=frames_to_fcptime(max(1, sec_to_frames(vs["duration_s"], fps)), fps), audioRole="dialogue")
     for ms in music_stems:
         parent, local_off = attach_to_spine(ms["timeline_start_s"])
         avail = max(1, total_frames - sec_to_frames(ms["timeline_start_s"], fps))
         dur_f = min(avail, max(1, sec_to_frames(ms["duration_s"], fps)))
-        ET.SubElement(
-            parent,
-            "asset-clip",
-            name=ms["id"],
-            ref=stem_rids[ms["id"]],
-            lane="-2",
-            offset=frames_to_fcptime(local_off, fps),
-            start="0s",
-            duration=frames_to_fcptime(dur_f, fps),
-            audioRole="music",
-        )
+        ET.SubElement(parent, "asset-clip", name=ms["id"], ref=stem_rids[ms["id"]], lane="-2",
+                      offset=frames_to_fcptime(local_off, fps), start="0s",
+                      duration=frames_to_fcptime(dur_f, fps), audioRole="music")
 
     ET.indent(fcpxml, space="  ")
     fcpxml_path = out_dir / "Timeline.fcpxml"
-    xml_body = '<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE fcpxml>\n' + ET.tostring(fcpxml, encoding="unicode") + "\n"
-    fcpxml_path.write_text(xml_body, encoding="utf8")
-    # Self-verify XML parses cleanly
+    fcpxml_path.write_text('<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE fcpxml>\n' + ET.tostring(fcpxml, encoding="unicode") + "\n", encoding="utf8")
     ET.parse(fcpxml_path)
 
-    # Write crisp 1-page CUT-SHEET.md
     total_s = round(total_frames / fps, 2)
     lines = [
         f"# {project_name} — 15-Minute Human NLE Cut Sheet",
         "",
-        f"- **Timeline file:** `Timeline.fcpxml` (FCPXML 1.9 — import directly into DaVinci Resolve, Final Cut Pro, Premiere Pro, or CapCut)",
-        f"- **Canvas:** `{width}x{height}` @ `{fps} fps` (Rec. 709) | **Rough timeline duration:** `{total_s:.2f}s` | **Sub-clip handles:** `±{default_handle:.2f}s`",
-        f"- **Native clip audio:** Preserved untouched on Track A1 (zero `-an` stripping, zero NumPy synth foley).",
+        "- **Timeline file:** `Timeline.fcpxml` (FCPXML 1.9 — DaVinci Resolve, Final Cut Pro, Premiere Pro, CapCut)",
+        f"- **Canvas:** `{width}x{height}` @ `{fps} fps` (Rec. 709) | **Rough duration:** `{total_s:.2f}s` | **Handles:** `±{default_handle:.2f}s`",
+        "- **Native audio:** Preserved as normalized 48kHz stereo on Track A1 (zero `-an` stripping, zero NumPy synth foley).",
+        f"- **Sequence order verified against screenplay:** `{'yes' if order_verified else 'check manually'}`",
         "",
         "## 1. Track Map & Sub-Clips (V1 + A1 Native Foley)",
         "",
-        "| # | Sub-clip | Timeline | Source Range | Handles | Native Foley & Framing Notes |",
+        "| # | Sub-clip | Timeline | Source Range | Handles | Notes |",
         "|---|---|---|---|---|---|",
     ]
     for ec in exported_clips:
@@ -457,33 +445,22 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
             f"| `{ec['source_in_s']:.1f}–{ec['source_out_s']:.1f}s` "
             f"| `-{ec['head_handle_s']:.1f}s / +{ec['tail_handle_s']:.1f}s` | {notes or 'Clean'} |"
         )
-
     if voice_stems or music_stems or overlays:
         lines += ["", "## 2. Separate Clean Stems & Proof Overlays", ""]
         for vs in voice_stems:
             lines.append(f"- **Voice (A2 @ `{vs['timeline_start_s']:.1f}s`):** `{vs['rel_file']}` ({vs['duration_s']:.1f}s) — {vs['note']}")
         for ms in music_stems:
-            lines.append(f"- **Music (A3 @ `{ms['timeline_start_s']:.1f}s`, un-ducked Lyria):** `{ms['rel_file']}` ({ms['duration_s']:.1f}s) — {ms['note']}")
+            lines.append(f"- **Music (A3 @ `{ms['timeline_start_s']:.1f}s`, un-ducked):** `{ms['rel_file']}` ({ms['duration_s']:.1f}s) — {ms['note']}")
         for ov in overlays:
             lines.append(f"- **Overlay (V2 @ `{ov['timeline_start_s']:.1f}s` for `{ov['duration_s']:.1f}s`):** `{ov['rel_file']}` — {ov['note']}")
-
-    retakes = spec.get("retake_flags") or []
-    if retakes:
-        lines += ["", "## 3. Retake / Fix Flags Spotted by Multimodal Watch", ""]
-        for r in retakes:
-            lines.append(f"- {r}")
-
+    if spec.get("retake_flags"):
+        lines += ["", "## 3. Retake / Fix Flags", ""] + [f"- {r}" for r in spec["retake_flags"]]
     checklist = spec.get("finish_checklist") or [
-        "Nudge L/J cuts 6–15 frames on dialogue so reactions land naturally.",
-        "Solo and preserve native physical foley (clicks, latches, scratches) instead of synthetic noise.",
-        "Carve real silence right before the payoff and drop Lyria music on a physical contact hit.",
-        "Watch the export once on a phone with 3 cold viewers who do not know the brand.",
+        "Verify clip sequence matches the approved screenplay.",
+        "Nudge L/J dialogue cuts 6–15 frames; keep native contact foley alive on A1.",
+        "Duck Lyria cleanly under VO and watch once on a phone with 3 cold viewers.",
     ]
-    lines += ["", "## 4. 15-Minute Human Finish Checklist", ""]
-    for item in checklist:
-        lines.append(f"- [ ] {item}")
-    lines.append("")
-
+    lines += ["", "## 4. 15-Minute Human Finish Checklist", ""] + [f"- [ ] {x}" for x in checklist] + [""]
     cut_sheet_path = out_dir / "CUT-SHEET.md"
     cut_sheet_path.write_text("\n".join(lines), encoding="utf8")
 
@@ -496,16 +473,16 @@ def build_handoff(shotlog_path: Path, out_dir: Path, replace: bool = False) -> d
         "music_stems": [m["file"] for m in music_stems],
         "overlays": [o["file"] for o in overlays],
         "timeline_duration_s": total_s,
+        "order_verified": order_verified,
         "clips": exported_clips,
     }
-    manifest_path = out_dir / "handoff-manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
+    (out_dir / "handoff-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf8")
     return manifest
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("shotlog", type=Path, help="Multimodal-verified ShotLog.json path.")
+    ap.add_argument("shotlog", type=Path, help="Multimodal-verified ShotLog.json path (supports clips[] or files[]).")
     ap.add_argument("out_dir", type=Path, help="Output folder for NLE Handoff package.")
     ap.add_argument("--replace", action="store_true", help="Replace existing output directory.")
     args = ap.parse_args()
@@ -517,6 +494,7 @@ def main() -> int:
             "cut_sheet_file": res["cut_sheet_file"],
             "subclips_count": len(res["subclips"]),
             "timeline_duration_s": res["timeline_duration_s"],
+            "order_verified": res["order_verified"],
         }, indent=2))
         return 0
     except (OSError, ValueError, json.JSONDecodeError, KeyError) as exc:

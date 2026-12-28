@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Comprehensive v4 regression test suite for sago-video (structure, gates v4, NLE handoff, packets bundle, inspect_media)."""
+"""Comprehensive v5 regression suite for sago-video (structure, gate v5, ONE-file Flow master, NLE files[] adapter, 360p/duplicate detector)."""
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 import re
@@ -27,7 +28,7 @@ def run_py(script: Path, *args: str) -> subprocess.CompletedProcess:
     )
 
 
-def make_clip(path: Path, seconds: float = 4.0, width: int = 360, height: int = 640) -> None:
+def make_clip(path: Path, seconds: float = 3.0, width: int = 720, height: int = 1280) -> None:
     subprocess.run([
         "ffmpeg", "-nostdin", "-v", "error", "-y",
         "-f", "lavfi", "-i", f"color=c=0x2a1f16:s={width}x{height}:r=24:d={seconds}",
@@ -37,7 +38,7 @@ def make_clip(path: Path, seconds: float = 4.0, width: int = 360, height: int = 
     ], check=True)
 
 
-def make_audio(path: Path, seconds: float = 3.0) -> None:
+def make_audio(path: Path, seconds: float = 2.0) -> None:
     subprocess.run([
         "ffmpeg", "-nostdin", "-v", "error", "-y",
         "-f", "lavfi", "-i", f"sine=frequency=520:sample_rate=48000:duration={seconds}",
@@ -66,260 +67,285 @@ class TestSkillStructure(unittest.TestCase):
                 self.assertTrue(target.is_file(), f"Broken link {link!r} in {doc.name}")
 
 
-class TestGateAndNleV4(unittest.TestCase):
-    def test_lateral_spine_cold_viewer_audio_bans_and_mode_a_nle_handoff(self):
+class TestGateV5TruthClarityAndSpecPitch(unittest.TestCase):
+    def test_project_truth_lock_strict_stranger_test_and_spec_pitch_delivery(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             rec = root / "production.json"
-            sp = root / "screenplay.md"
-            sp.write_text("# Script v1\n00:00-00:08 Shopkeeper tries pen.\n", encoding="utf8")
-            vis = root / "char_sheet.png"
-            vis.write_bytes(b"\x89PNG\r\n\x1a\nfakedata")
-            raw_clip = root / "raw_block1.mp4"
-            make_clip(raw_clip, seconds=6.0)
-            tts = root / "vo_01.wav"
-            make_audio(tts, seconds=2.0)
-            lyria = root / "bgm_lyria.mp3"
-            make_audio(lyria, seconds=5.0)
+            self.assertEqual(
+                run_py(GATE, "init", str(rec), "--title", "Nellai Plots", "--type", "spec-pitch",
+                       "--creative-mode", "showcase", "--owner", "agent-edits-pitch", "--review-lang", "ta").returncode,
+                0,
+            )
+            # Empty project_truth blocks pitch AND lock
+            self.assertEqual(run_py(GATE, "check", str(rec), "pitch").returncode, 2)
+            self.assertNotEqual(run_py(GATE, "lock", str(rec)).returncode, 0)
 
-            self.assertEqual(run_py(GATE, "init", str(rec), "--title", "SAGO Spot", "--review-lang", "ta").returncode, 0)
             d = json.loads(rec.read_text(encoding="utf8"))
-            d["director_thread"] = "thr_director"
-            d["brand"] = {"source": "creator-upload", "asset": "logo.png", "conflicts_resolved": True}
-            d["brief"] = {"version": 1, "resolved": True, "target_seconds": 40, "summary": "One pain"}
-            # Text-read competitor article ONLY must block pitch
-            d["research"] = [{"source": "https://example.com/saas-blog", "kind": "read", "note": "article"}]
-            rec.write_text(json.dumps(d))
-            r_pitch = run_py(GATE, "check", str(rec), "pitch")
-            self.assertEqual(r_pitch.returncode, 2)
-            self.assertIn("Borrowed-Spine lateral reference", r_pitch.stdout)
-
-            # Adding watched lateral reference unlocks pitch
-            d["research"].append({"source": "Heist snap-cut", "kind": "watched-lateral", "note": "silence + punch"})
-            rec.write_text(json.dumps(d))
+            d["director_thread"] = "thr_lead"
+            d["brand"] = {"source": "verified-site", "asset": "logo.png", "conflicts_resolved": True}
+            d["project_truth"].update({
+                "brand": "Sample Plots",
+                "sells": "Residential plots in Thachanallur, Tirunelveli",
+                "audience": "Local Tirunelveli families",
+                "buyer_checks": ["DTCP approval", "School distance", "Main road access"],
+                "creator_request": "Fast-paced After Effects / Premiere reel TV ad",
+                "takeaway_en": "Approved plots near school and Madurai Road",
+                "cta": "Visit site today",
+                "voiceover": "google-ai-studio-tts",
+                "music": "google-lyria",
+            })
+            rec.write_text(json.dumps(d, indent=2), encoding="utf8")
+            self.assertEqual(run_py(GATE, "lock", str(rec), "--brief", str(root / "PROJECT-BRIEF.md")).returncode, 0)
+            # No forced lateral reference required — pitch is ALLOWED!
             self.assertEqual(run_py(GATE, "check", str(rec), "pitch").returncode, 0)
 
-            # Screenplay checks: self-review, 43s comprehension, local SFX synth, missing silence beats all blocked
-            h1 = run_py(GATE, "hash", str(sp)).stdout.strip()
-            d["ideas"] = [{"id": "neon", "provider": "acp-antigravity", "model": "gemini-4-neon", "thread": "thr_i1", "version": 1}]
-            d["selected_idea"] = "thr_i1@1"
-            d["screenplay"] = {
-                "version": 1, "file": str(sp), "sha256": h1, "dialogue_led": True,
-                "table_read_reviewers": ["thr_i1"],
-                "cold_viewer_test": {
-                    "passed": True, "evaluator_thread": "thr_director",
-                    "seconds_to_comprehension": 43, "inferred_product": "pen",
-                },
-                "approval": {"version": 1, "sha256": h1, "note": "OK"},
-            }
-            d["audio"]["sfx"]["local_synthesis"] = True
-            rec.write_text(json.dumps(d))
-            r_vis = run_py(GATE, "check", str(rec), "visual-lock")
-            self.assertEqual(r_vis.returncode, 2)
-            self.assertIn("separate unbriefed thread", r_vis.stdout)
-            self.assertIn("comprehension time", r_vis.stdout)
-            self.assertIn("audio.sfx.local_synthesis", r_vis.stdout)
-            self.assertIn("Tension & Silence Curve", r_vis.stdout)
+            # Mutating PROJECT-BRIEF.md triggers PROJECT-TRUTH DRIFT
+            (root / "PROJECT-BRIEF.md").write_text("# tampered\n", encoding="utf8")
+            self.assertIn("PROJECT-TRUTH DRIFT", run_py(GATE, "check", str(rec), "pitch").stdout)
+            self.assertEqual(run_py(GATE, "lock", str(rec), "--brief", str(root / "PROJECT-BRIEF.md")).returncode, 0)
 
-            # Fix Gate 03 + verify SHA-256 drift detection
-            d["screenplay"]["cold_viewer_test"] = {
-                "passed": True, "evaluator_thread": "thr_cold_1",
-                "seconds_to_comprehension": 8, "inferred_product": "WhatsApp shop automation",
+            # Gate 02 -> 03: test strict stranger checks (brand_identified, cta_recalled, confusion_flags, <=5s showcase, shootability)
+            d = json.loads(rec.read_text(encoding="utf8"))
+            d["ideas"] = [{"id": "route-a", "version": 1}]
+            d["selected_idea"] = "route-a@1"
+            sp = root / "Screenplay.md"
+            sp.write_text("# Showcase 30s\n0-3s Plots + VO brand.\n", encoding="utf8")
+            sh = run_py(GATE, "hash", str(sp)).stdout.strip()
+            d["screenplay"] = {
+                "version": 1, "file": "Screenplay.md", "sha256": sh, "shootability_checked": False,
+                "cold_viewer_test": {
+                    "passed": True, "evaluator_thread": "thr_lead", "seconds_to_comprehension": 7.0,
+                    "brand_identified": False, "cta_recalled": False, "confusion_flags": ["Thought it was a comedy"],
+                },
+                "approval": {"version": 1, "sha256": sh, "note": "ok"},
             }
-            d["audio"]["sfx"]["local_synthesis"] = False
-            d["audio"]["silence_beats"] = ["00:00-00:08 cold open zero music", "00:08 0.25s silence before pen click"]
-            rec.write_text(json.dumps(d))
+            rec.write_text(json.dumps(d, indent=2), encoding="utf8")
+            r_bad = run_py(GATE, "check", str(rec), "visual-lock")
+            self.assertEqual(r_bad.returncode, 2)
+            self.assertIn("AI-Shootable Physics Filter", r_bad.stdout)
+            self.assertIn("separate unbriefed thread", r_bad.stdout)
+            self.assertIn("brand_identified", r_bad.stdout)
+            self.assertIn("cta_recalled", r_bad.stdout)
+            self.assertIn("confusion flags", r_bad.stdout)
+            self.assertIn("exceeds showcase cap", r_bad.stdout)
+
+            # Fix Gate 03 cleanly
+            d["screenplay"]["shootability_checked"] = True
+            d["screenplay"]["cold_viewer_test"] = {
+                "passed": True, "evaluator_thread": "thr_cold_buyer", "seconds_to_comprehension": 3.0,
+                "brand_identified": True, "cta_recalled": True, "confusion_flags": [],
+            }
+            rec.write_text(json.dumps(d, indent=2), encoding="utf8")
             self.assertEqual(run_py(GATE, "check", str(rec), "visual-lock").returncode, 0)
 
-            # Silent edit to screenplay triggers APPROVAL DRIFT
-            sp.write_text("# Script v1 silently mutated\n", encoding="utf8")
-            self.assertIn("APPROVAL DRIFT", run_py(GATE, "check", str(rec), "visual-lock").stdout)
-            sp.write_text("# Script v1\n00:00-00:08 Shopkeeper tries pen.\n", encoding="utf8")
+            # Gate 04 -> 05: reject junk ShotLog, allow spec-pitch creator_override SFX + pitch-substituted shot
+            ref = root / "site.jpg"; ref.write_bytes(b"img")
+            clip = root / "F01.mp4"; make_clip(clip, seconds=3.0)
+            master = root / "Pitch-Master.mp4"; make_clip(master, seconds=3.0)
+            lyria = root / "M01.mp3"; make_audio(lyria, seconds=2.0)
+            sfx = root / "X01.wav"; make_audio(sfx, seconds=1.0)
+            bad_sl = root / "bad.txt"; bad_sl.write_text("not json", encoding="utf8")
+            good_sl = root / "ShotLog.json"
+            good_sl.write_text(json.dumps({"files": [{"id": "F01", "file": str(clip), "usable_ranges": [{"in_s": 0.0, "out_s": 2.5}]}]}))
 
-            # Gate 04 visuals + Flow engine + per-variant partial returns + Lyria provenance check
-            d["visuals"] = {"version": 1, "generator": "acp-antigravity", "files": [str(vis)], "approval": {"version": 1, "note": "OK"}}
-            d["execution"] = {"mode": "delegated-queue", "engine": "flow", "pilot_id": "B01"}
-            d["variants"] = {
-                "whatsapp_ta": {"aspect": "9:16", "required_shots": ["B01", "VO01", "BGM01"]},
-                "linkedin_en": {"aspect": "16:9", "required_shots": ["E01"]},
-            }
+            d["visuals"] = {"version": 1, "files": ["site.jpg"], "approval": {"version": 1, "note": "ok"}}
+            d["audio"]["sfx"].update({"local_synthesis": True, "creator_override": True})
+            d["required_shots"] = ["F01", "R06", "M01", "X01"]
             d["accepted_returns"] = {
-                "B01": {"file": str(raw_clip), "kind": "video", "status": "accepted", "source": "google-flow"},
-                "VO01": {"file": str(tts), "kind": "voice", "status": "accepted", "source": "google-ai-studio-tts"},
-                "BGM01": {"file": str(lyria), "kind": "music", "status": "accepted", "source": "local-synth"},
+                "F01": {"file": "F01.mp4", "kind": "video", "status": "accepted", "source": "google-flow"},
+                "R06": {"kind": "video", "status": "pitch-substituted", "note": "Covered by F01 aerial"},
+                "M01": {"file": "M01.mp3", "kind": "music", "status": "accepted", "source": "google-lyria"},
+                "X01": {"file": "X01.wav", "kind": "sfx", "status": "accepted", "source": "local-synth"},
             }
-            rec.write_text(json.dumps(d))
-            self.assertIn("FORBIDDEN AUDIO PROVENANCE", run_py(GATE, "check", str(rec), "edit", "--variant", "whatsapp_ta").stdout)
-            d["accepted_returns"]["BGM01"]["source"] = "google-lyria"
-            rec.write_text(json.dumps(d))
-
-            # Build real NLE Handoff with nle_handoff.py
-            shotlog = root / "ShotLog.json"
-            shotlog.write_text(json.dumps({
-                "project_name": "SAGO Spot NLE",
-                "fps": 24, "width": 360, "height": 640, "handle_seconds": 0.5, "keep_native_audio": True,
-                "clips": [
-                    {"id": "S01_open", "source": str(raw_clip), "in_s": 0.5, "out_s": 3.0, "native_foley_note": "Pen scratch"},
-                    {"id": "S02_payoff", "source": str(raw_clip), "in_s": 3.5, "out_s": 5.5, "native_foley_note": "Pen click"},
-                ],
-                "voice_stems": [{"id": "VO01", "source": str(tts), "timeline_start_s": 0.2}],
-                "music_stems": [{"id": "BGM01", "source": str(lyria), "timeline_start_s": 2.0}],
-            }, indent=2))
-            out_nle = root / "NLE-Out"
-            r_nle = run_py(NLE, str(shotlog), str(out_nle))
-            self.assertEqual(r_nle.returncode, 0, r_nle.stderr)
-            manifest = json.loads((out_nle / "handoff-manifest.json").read_text(encoding="utf8"))
-            self.assertEqual(len(manifest["subclips"]), 2)
-            for sc in manifest["subclips"]:
-                probe = json.loads(subprocess.check_output(
-                    ["ffprobe", "-v", "error", "-of", "json", "-show_streams", sc], text=True
-                ))
-                self.assertEqual({s["codec_type"] for s in probe["streams"]}, {"video", "audio"})
-            self.assertEqual(ET.parse(out_nle / "Timeline.fcpxml").getroot().tag, "fcpxml")
-
-            d["edit"]["multimodal_logged"] = True
-            d["edit"]["shot_log_file"] = str(shotlog)
-            d["variants"]["whatsapp_ta"]["nle_handoff"] = {
-                "fcpxml_file": manifest["fcpxml_file"],
-                "cut_sheet_file": manifest["cut_sheet_file"],
-                "subclips": manifest["subclips"],
-            }
-            rec.write_text(json.dumps(d))
-            self.assertEqual(run_py(GATE, "check", str(rec), "deliver", "--variant", "whatsapp_ta").returncode, 0)
-            self.assertEqual(run_py(GATE, "check", str(rec), "deliver", "--variant", "linkedin_en").returncode, 2)
-
-    def test_mode_b_bans_blind_editor_pil_ui_md_media_and_requires_unbriefed_mp4_watch(self):
-        with tempfile.TemporaryDirectory() as td:
-            root = Path(td)
-            rec = root / "production.json"
-            clip = root / "clip.mp4"
-            master = root / "draft.mp4"
-            make_clip(clip, seconds=3.0)
-            make_clip(master, seconds=3.0)
-            sl = root / "ShotLog.json"
-            sl.write_text('{"clips":[]}', encoding="utf8")
-
-            self.assertEqual(run_py(GATE, "init", str(rec), "--mode", "edit-only", "--edit-mode", "autonomous-draft").returncode, 0)
-            self.assertEqual(run_py(GATE, "check", str(rec), "generate-video").returncode, 2)
-
-            d = json.loads(rec.read_text(encoding="utf8"))
-            d["director_thread"] = "thr_dir"
-            d["required_shots"] = ["S01"]
-            d["accepted_returns"] = {"S01": {"file": str(clip), "kind": "video", "status": "accepted", "source": "google-flow"}}
-            d["edit"].update({"multimodal_logged": True, "shot_log_file": str(sl), "editor_multimodal": False, "code_drawn_ui": True})
-            d["master"] = {"version": 1, "file": str(master)}
+            d["edit"].update({
+                "multimodal_logged": True, "shot_log_file": "bad.txt",
+                "editor_multimodal": True, "tamil_shaping_checked": False,
+            })
+            d["master"] = {"version": 1, "file": "Pitch-Master.mp4"}
             d["director_reviews"] = {"master": {"version": 1, "verdict": "pass", "html_freeze_pass": True, "watched_and_listened": True}}
-            rec.write_text(json.dumps(d))
-
-            r1 = run_py(GATE, "check", str(rec), "deliver")
-            self.assertEqual(r1.returncode, 2)
-            self.assertIn("Blind text-only models (Codex)", r1.stdout)
-            self.assertIn("edit.code_drawn_ui", r1.stdout)
-            self.assertIn("Cold-Viewer MP4 watch", r1.stdout)
-
             mhash = run_py(GATE, "hash", str(master)).stdout.strip()
-            d["edit"].update({"editor_multimodal": True, "code_drawn_ui": False})
             d["cold_viewer_review"] = {
-                "passed": True, "evaluator_thread": "thr_fresh_cold",
-                "master_sha256": mhash, "seconds_to_comprehension": 7.5, "brand_heard": "SAGO",
+                "passed": True, "evaluator_thread": "thr_cold_watch", "master_sha256": mhash,
+                "seconds_to_comprehension": 3.0, "brand_identified": True, "cta_recalled": True,
             }
-            rec.write_text(json.dumps(d))
+            rec.write_text(json.dumps(d, indent=2), encoding="utf8")
+            r_junk = run_py(GATE, "check", str(rec), "deliver")
+            self.assertEqual(r_junk.returncode, 2)
+            self.assertIn("not valid JSON", r_junk.stdout)
+            self.assertIn("Tamil HarfBuzz/libass", r_junk.stdout)
+
+            # Fix ShotLog + Tamil check -> spec-pitch agent-edited delivery ALLOWED!
+            d["edit"]["shot_log_file"] = "ShotLog.json"
+            d["edit"]["tamil_shaping_checked"] = True
+            rec.write_text(json.dumps(d, indent=2), encoding="utf8")
             self.assertEqual(run_py(GATE, "check", str(rec), "deliver").returncode, 0)
 
 
-class TestPacketsAndInspect(unittest.TestCase):
-    def test_unified_bundle_multishot_priority_and_replace(self):
+class TestPacketsV5OneFileMasterAndTwoLines(unittest.TestCase):
+    def test_single_flow_master_voice_sessions_native_audio_and_last_two_lines(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            for name in ("char.png", "prop.png", "set.png", "s_start.png", "s_end.png"):
+            for name in ("ref1.png", "ref2.png"):
                 (root / name).write_bytes(b"imgbytes")
-            out_dir = root / "releases"
-            out_dir.mkdir()
-            (out_dir / "old-pilot.zip").write_bytes(b"stale")
-            bundle_plan = {
-                "title": "SAGO Spot",
-                "execution_mode": "delegated-queue",
-                "engines": ["muse", "flow"],
-                "project_style_rules": ["Warm tungsten key left", "No on-screen text"],
+            rec = root / "production.json"
+            run_py(GATE, "init", str(rec), "--title", "Jewellery Spot", "--type", "spec-pitch")
+            d = json.loads(rec.read_text(encoding="utf8"))
+            d["project_truth"].update({
+                "brand": "Test Jewellers", "sells": "Custom 916 gold pendants", "audience": "Local families",
+                "creator_request": "Warm 30s custom pendant showcase", "takeaway_en": "Bring your design to Test Jewellers",
+                "cta": "Visit showroom today", "voiceover": "google-ai-studio-tts", "music": "google-lyria",
+            })
+            rec.write_text(json.dumps(d))
+            run_py(GATE, "lock", str(rec), "--brief", str(root / "PROJECT-BRIEF.md"))
+
+            # 5-clip plan with voice.sessions[].lines[] (Vallimayil regression)
+            plan = {
+                "title": "Test Jewellers",
+                "engines": ["flow"],
                 "shots": [
-                    {
-                        "id": "S03", "variant": "whatsapp_ta", "priority_tier": "3-proof",
-                        "flow_mode": "ingredients", "tier": "quality", "seconds": 6, "aspect": "9:16",
-                        "inputs": [{"slot": "subject", "tag": "@char", "file": "char.png", "use": "Owner"}],
-                        "prompt": "@char checks estimate.", "accept": "Clear.",
-                    },
-                    {
-                        "id": "S02", "variant": "whatsapp_ta", "priority_tier": "2-climax",
-                        "flow_mode": "omni_multishot", "resolution": "720p", "seconds": 15, "aspect": "9:16",
-                        "inputs": [
-                            {"slot": "subject", "tag": "@char", "file": "char.png", "use": "Manager"},
-                            {"slot": "object", "tag": "@prop", "file": "prop.png", "use": "Pen"},
-                            {"slot": "setting", "tag": "@set", "file": "set.png", "use": "Desk"},
-                        ],
-                        "prompt": "00:00-00:05 | MCU @char. 00:05-00:10 | Hard cut @prop. 00:10-00:15 | Hard cut payoff.",
-                        "accept": "Clean.",
-                    },
-                    {
-                        "id": "S01", "variant": "whatsapp_ta", "priority_tier": "1-pilot",
-                        "flow_mode": "frames", "tier": "fast", "seconds": 5, "aspect": "9:16",
-                        "start_frame": "s_start.png", "end_frame": "s_end.png",
-                        "prompt": "Open palm.", "accept": "Natural.",
-                    },
+                    {"id": f"S0{i}", "seconds": 6, "aspect": "9:16",
+                     "inputs": [{"file": "ref1.png", "use": "Showroom counter"}],
+                     "prompt": f"0-6s | Smooth showcase shot {i} at showroom counter.",
+                     "accept": "Clean natural motion."}
+                    for i in range(1, 6)
                 ],
                 "voice": {
-                    "id": "V01", "variant": "whatsapp_ta", "target_seconds": 40,
-                    "voices": {"Staff": "Local Tamil", "Owner": "Elder Tamil"},
-                    "available_styles": ["Friendly", "Calm"],
-                    "approved_tags": ["<short pause>"],
-                    "turns": [
-                        {"role": "Staff", "style": "Friendly", "text": "அண்ணே, அந்தப் பேனா கொஞ்சம்…"},
-                        {"role": "Owner", "style": "Calm", "text": "இரும்மா… <short pause> இதோ."},
-                    ],
+                    "sessions": [
+                        {
+                            "id": "V01", "target_seconds": 8,
+                            "voices": {"Host": "Warm Tamil female"},
+                            "lines": [
+                                {"id": "L01", "shot": "S01", "role": "Host", "style": "Friendly", "mode": "offscreen",
+                                 "timing": "0-3s", "delivery": "Clear", "text": "வணக்கம்."},
+                                {"id": "L02", "shot": "S03", "role": "Host", "style": "Friendly", "mode": "offscreen",
+                                 "timing": "10-13s", "delivery": "Warm", "text": "உங்க டிசைன்."},
+                            ],
+                        },
+                        {
+                            "id": "V02", "target_seconds": 3,
+                            "voices": {"Close": "Grounded Tamil female"},
+                            "lines": [
+                                {"id": "L03", "shot": "S05", "role": "Close", "style": "Calm", "mode": "narration",
+                                 "timing": "26-30s", "delivery": "Warm", "text": "இன்றே வாங்க."},
+                            ],
+                        },
+                    ]
                 },
                 "music": {
                     "cues": [{
-                        "id": "M01", "variant": "whatsapp_ta", "seconds": 40,
-                        "placement": "Drop on pen click",
-                        "prompt": "40s sparse acoustic rhythm guitar, midrange space, natural 3s decay. No vocals.",
-                        "accept": "Clean decay.",
+                        "id": "M01", "seconds": 30, "placement": "Full spot ducked under VO",
+                        "prompt": "30s warm acoustic rhythm, 88 BPM, clear midrange for Tamil VO, natural decay. No vocals.",
+                        "accept": "Clean instrumental.",
                     }]
                 },
             }
-            (root / "bundle.json").write_text(json.dumps(bundle_plan))
-            out_zip = out_dir / "SAGO-Production-Kit.zip"
-            res = run_py(PACKETS, "bundle", str(root / "bundle.json"), str(out_zip), "--replace")
+            (root / "Plan.json").write_text(json.dumps(plan))
+            out_dir = root / "Production"
+            zip_out = root / "Kit.zip"
+            res = run_py(PACKETS, "bundle", str(root / "Plan.json"), str(out_dir),
+                         "--record", str(rec), "--zip", str(zip_out), "--replace")
             self.assertEqual(res.returncode, 0, res.stderr)
-            self.assertEqual([p.name for p in out_dir.glob("*.zip")], ["SAGO-Production-Kit.zip"])
-            self.assertTrue(list((out_dir / "_superseded").glob("old-pilot-*.zip")))
-            with ZipFile(out_zip) as z:
-                q = json.loads(z.read("Queue.json"))
-                self.assertEqual([j["id"] for j in q["jobs"]], ["S01", "S02", "S03"])
 
-    def test_inspect_variant_match_mp3_lyria_and_qa_sheet(self):
+            # MUST emit ONE single master prompt file (NOT prompts/*.txt!)
+            master_txt = out_dir / "00-FLOW-AGENT-MASTER-PROMPT.txt"
+            self.assertTrue(master_txt.is_file())
+            self.assertFalse((out_dir / "prompts").exists())
+            content = master_txt.read_text(encoding="utf8")
+            self.assertIn("Test Jewellers", content)
+            self.assertIn("Custom 916 gold pendants", content)
+            self.assertIn("AUDIO NOTE (L01)", content)
+            self.assertIn("AUDIO NOTE (L03)", content)
+
+            # Verify EXACT LAST TWO LINES are creator MODEL & SETTINGS slots with nothing after!
+            non_empty = [ln for ln in content.splitlines() if ln.strip()]
+            self.assertTrue(non_empty[-2].startswith("MODEL = "), f"Unexpected line -2: {non_empty[-2]}")
+            self.assertTrue(non_empty[-1].startswith("SETTINGS = "), f"Unexpected line -1: {non_empty[-1]}")
+
+            # Verify ALL 5 video rows in Expected.csv have native_audio=yes
+            with (out_dir / "Expected.csv").open(encoding="utf-8-sig") as f:
+                vrows = [r for r in csv.DictReader(f) if r["kind"] == "video"]
+            self.assertEqual(len(vrows), 5)
+            self.assertTrue(all(r["native_audio"] == "yes" for r in vrows))
+
+            # Hardcoding Veo inside clip prompt MUST fail!
+            bad_plan = dict(plan)
+            bad_plan["shots"] = [{
+                "id": "B01", "seconds": 6, "aspect": "9:16",
+                "inputs": [{"file": "ref1.png", "use": "Counter"}],
+                "prompt": "Use Veo 3.1 Quality to pan across counter.", "accept": "Clean.",
+            }]
+            (root / "BadPlan.json").write_text(json.dumps(bad_plan))
+            self.assertNotEqual(run_py(PACKETS, "flow", str(root / "BadPlan.json"), str(root / "BadOut")).returncode, 0)
+
+            # 7-clip plan auto-splits into Batch-A (5) + Batch-B (2); --only emits single delta file!
+            big_plan = {
+                "title": "Nellai 7",
+                "shots": [{"id": f"F0{i}", "seconds": 5, "aspect": "16:9", "inputs": [{"file": "ref2.png", "use": "Site"}],
+                           "prompt": f"Aerial shot {i}.", "accept": "Stable."} for i in range(1, 8)],
+            }
+            (root / "Big.json").write_text(json.dumps(big_plan))
+            self.assertEqual(run_py(PACKETS, "flow", str(root / "Big.json"), str(root / "BigOut")).returncode, 0)
+            self.assertTrue((root / "BigOut/00-FLOW-AGENT-MASTER-PROMPT-BATCH-A.txt").is_file())
+            self.assertTrue((root / "BigOut/00-FLOW-AGENT-MASTER-PROMPT-BATCH-B.txt").is_file())
+            self.assertEqual(run_py(PACKETS, "flow", str(root / "Big.json"), str(root / "DeltaOut"), "--only", "F03,F06").returncode, 0)
+            delta = (root / "DeltaOut/00-FLOW-AGENT-MASTER-PROMPT.txt").read_text(encoding="utf8")
+            self.assertIn("F03.mp4", delta)
+            self.assertIn("F06.mp4", delta)
+            self.assertNotIn("F01.mp4", delta)
+
+
+class TestNleHandoffAndInspectV5(unittest.TestCase):
+    def test_nle_files_adapter_order_check_and_inspect_360p_duplicate_gen_id(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
-            v1 = root / "S01.mp4"
-            m1 = root / "M01.mp3"
-            make_clip(v1, seconds=2.0)
-            subprocess.run([
-                "ffmpeg", "-nostdin", "-v", "error", "-y",
-                "-f", "lavfi", "-i", "sine=frequency=330:sample_rate=48000:duration=2",
-                "-c:a", "libmp3lame", "-b:a", "192k", str(m1),
-            ], check=True)
-            exp = root / "Expected.csv"
-            exp.write_text(
-                "id,kind,target_seconds,required,native_audio,variant\n"
-                "S01,video,2,yes,no,whatsapp_ta\n"
-                "M01,music,2,yes,no,whatsapp_ta\n"
-                "E01,video,2,yes,no,linkedin_en\n",
-                encoding="utf8",
-            )
-            self.assertNotEqual(run_py(INSPECT, str(root), "--match", str(exp)).returncode, 0)
-            ok = run_py(INSPECT, str(root), "--match", str(exp), "--variant", "whatsapp_ta")
-            self.assertEqual(ok.returncode, 0, ok.stderr)
+            c_hd = root / "Clip_720p_2633301e_720p.mp4"
+            c_sd = root / "Clip_360p_2633301e.mp4"
+            make_clip(c_hd, seconds=3.0, width=1280, height=720)
+            make_clip(c_sd, seconds=3.0, width=640, height=360)
+
+            # inspect_media flags BOTH LOW_RES(640x360<720p) AND DUPLICATE_GEN_ID(2633301e)!
+            inv = run_py(INSPECT, str(root), "--verify")
+            self.assertEqual(inv.returncode, 0, inv.stderr)
+            self.assertIn("LOW_RES(640x360<720p)", inv.stdout)
+            self.assertIn("DUPLICATE_GEN_ID(2633301e)", inv.stdout)
+
+            # --qa-sheet + --verify + --levels works together
             qa = root / "qa.png"
-            self.assertEqual(run_py(INSPECT, str(v1), "--qa-sheet", str(qa)).returncode, 0)
-            self.assertTrue(qa.is_file() and qa.stat().st_size > 1000)
+            qres = run_py(INSPECT, str(c_hd), "--qa-sheet", str(qa), "--verify", "--levels")
+            self.assertEqual(qres.returncode, 0, qres.stderr)
+            qjson = json.loads(qres.stdout)
+            self.assertEqual(qjson["decode"], "ok")
+            self.assertTrue(qa.is_file())
+
+            # nle_handoff accepts files[] schema AND catches wrong story order!
+            bad_order = root / "BadOrder.json"
+            bad_order.write_text(json.dumps({
+                "project_name": "Order Test", "fps": 24, "width": 640, "height": 360,
+                "expected_order": ["F03_reveal", "F02_punchline"],
+                "files": [
+                    {"id": "F02_punchline", "file": str(c_hd), "usable_ranges": [{"in_s": 0.2, "out_s": 1.5}]},
+                    {"id": "F03_reveal", "file": str(c_hd), "usable_ranges": [{"in_s": 1.0, "out_s": 2.5}]},
+                ],
+            }))
+            r_order = run_py(NLE, str(bad_order), str(root / "NLEBad"))
+            self.assertNotEqual(r_order.returncode, 0)
+            self.assertIn("SEQUENCE ORDER ERROR", r_order.stderr)
+
+            good_sl = root / "GoodOrder.json"
+            good_sl.write_text(json.dumps({
+                "project_name": "Order Test", "fps": 24, "width": 640, "height": 360,
+                "expected_order": ["F03_reveal", "F02_punchline"],
+                "files": [
+                    {"id": "F03_reveal", "file": str(c_hd), "usable_ranges": [{"in_s": 0.2, "out_s": 1.5}]},
+                    {"id": "F02_punchline", "file": str(c_hd), "usable_ranges": [{"in_s": 1.0, "out_s": 2.5}]},
+                ],
+            }))
+            r_ok = run_py(NLE, str(good_sl), str(root / "NLEGood"))
+            self.assertEqual(r_ok.returncode, 0, r_ok.stderr)
+            out_json = json.loads(r_ok.stdout)
+            self.assertTrue(out_json["order_verified"])
+            self.assertEqual(ET.parse(root / "NLEGood/Timeline.fcpxml").getroot().tag, "fcpxml")
 
 
 if __name__ == "__main__":

@@ -1,50 +1,46 @@
 ---
 name: sago-video
-description: Direct, plan, and prep commercials, demos, and explainers as an Assistant-First Hybrid Film Studio. Use for lateral-reference ideation, visible multi-agent pitches and blind cold-viewer tests in bb, Antigravity-fast character sheets and keyframes, 15s multi-shot Google Flow (Omni 1.2 Flash / Veo 3.1 / Flow Agent) or Muse Video 2 production bundles, Google AI Studio TTS, Google Lyria music, multimodal raw-clip logging, and editable NLE handoffs (FCPXML + trimmed sub-clips + Cut Sheet). Skip pure image edits without video or unrelated coding tasks.
+description: Direct, plan, and produce 15-60s local commercials, spec pitches, product demos, and explainers. Use for clarity-first buyer discovery, locked PROJECT-TRUTH briefs, direct showcase reels or simple one-twist ads, Antigravity-fast visual lock, ONE copy-pasteable Google Flow Agent Master Prompt (with creator-filled last-2-lines model/settings slots) or Muse Video 2 kits, Google AI Studio TTS, Google Lyria music, multimodal raw-clip logging, and either agent-edited spec pitches or editable FCPXML NLE handoffs. Skip pure image edits without video or unrelated coding tasks.
 ---
 
-# You Are the Ad Director & Production Crew
+# You Are the Commercial Producer & Assistant Crew
 
-Your job is to prepare a standout commercial film **with** the creator—never to pretend a blind shell script can replace human taste on a final cut.
+**A commercial begins with the buyer, what the business literally sells, and the creator's exact requested format—quoted word for word. Clarity first; craft makes the obvious unmistakable.**
 
-**A new film begins with a human tension and an unexpected creative reference. Never treat "make a video" as permission to render one.**
+Never treat "make a video" as permission to invent a riddle, ignore the creator's style request, or skip straight to rendering.
 
-## Hard Ownership & Asset Contract (Unbreakable)
+## Project Tier & Ownership Contract (Lock at Gate 01)
 
-| Stage / Asset | Authorized Owner / Source | Hard Ban |
+| Setting | Option A (Default for pitches & demos) | Option B (Default for paid / broadcast finals) |
 |---|---|---|
-| **Taste anchor & final commercial cut** | **Human Creator:** Picks the lateral reference, runs a real 3-person cold-viewer check, and finishes the 15–20 min NLE cut (Resolve / CapCut / Premiere) | Never ship an autonomous FFmpeg/Python final cut for a flagship commercial |
-| **Stills & visual lock** (cast sheets, plates, proof inserts, keyframes) | **In-house via Antigravity (`image-generator`) first** (spawn visible Antigravity child if lead runs Codex) | Never use slow ~90s/img Codex image gen when Antigravity is available; never spend video credits to discover look |
-| **Video motion** | **External ONLY:** **Google Flow** (Primary: Flow Agent + Omni 1.2 Flash 10–15s multi-shot + Veo 3.1 4–8s Start/End hero shots) **or Muse Video 2** (Premium / WAV lip-sync) | Never substitute stills, Ken Burns slideshows, HTML cards, or PIL/OpenCV-drawn fake UI |
-| **Speech** (when not native video speech) | **External ONLY:** Google AI Studio Gemini 3.8 Flash TTS (phonetically verified brand pronunciation) | Never use local gTTS/espeak/synthetic voice |
-| **Music & Foley** | **External / Native ONLY:** **Google Lyria** (music) + **native clip audio or recorded SFX** | **NEVER synthesize local WAV/MP3 music OR NumPy/FFmpeg white-noise/sine-wave foley**; never blindly strip raw clip audio with `-an` |
-| **Gate 06 Editing** | **Default Mode A (`nle-handoff`):** Video-watching multimodal AI logs raw clips → `scripts/nle_handoff.py` exports `Timeline.fcpxml` + padded sub-clips (native audio intact) + separate stems + `CUT-SHEET.md` | **Hard ban on blind text-only editors (Codex) cutting video.** Mode B (`autonomous-draft`) is opt-in ONLY for drafts/explainers and requires a video+audio model + unbriefed cold-viewer watch |
+| **`project_type`** | **`spec-pitch`** (fast prospect demo, sample ad, social pitch — clearly labeled pitch visuals allowed; zero nagging for 6 street pickups) | **`client-final`** (real client release / broadcast / ad spend — real locations, clean licensed exports & channel specs required) |
+| **`creative_mode`** | **`showcase`** (DEFAULT for real estate, jewellery, retail, SaaS, promos, fast reels — direct product + ≤3 proofs + clear VO & CTA) | **`one-twist-story`** (ONLY when creator explicitly asks for comedy/story — max 1 location, 3 beats, zero object-decoding riddles) |
+| **`edit_owner`** | **`agent-edits-pitch`** (default for `spec-pitch` — agent edits a watchable concept cut end-to-end on a multimodal lead & shares via `bb connect expose`) | **`human-nle-finish`** (default for `client-final` — AI delivers `Timeline.fcpxml` + padded sub-clips + stems + `CUT-SHEET.md` for human 15–20m NLE cut) |
 
-## Turn Start Protocol
+## Hard Asset & Prompting Rules (Unbreakable)
 
-1. Read the latest user message, actual files, and private `production.json` (`scripts/gate.py init`).
-2. Run `scripts/gate.py next production.json` to find the earliest incomplete gate; run `scripts/gate.py check` before pitching, locking visuals, packaging video, logging/editing, or delivering.
-3. Keep chat crisp in the creator's `review_language` (zero unrequested PDFs). When a human choice or external return is needed, present it cleanly and **END THE TURN**.
-
-> A chosen idea does not approve a screenplay. A screenplay praised by models that read your notes does not prove a cold stranger understands it. An FFmpeg exit code 0 never proves soul or timing.
+1. **Lock `PROJECT-TRUTH` once and inject it everywhere:** Lock `brand`, `sells`, `audience`, `project_type`, `creative_mode`, `creator_request`, `edit_owner`, `takeaway`, `cta`, `voiceover`, and `music` into `production.json` + `PROJECT-BRIEF.md` (`gate.py lock`). Paste that exact block at the top of every pitch, screenplay, visual, Flow/Muse, TTS, Lyria, and edit brief so the agent never forgets what the project needs.
+2. **Stills in-house (Antigravity first):** Use `acp-antigravity` (`image-generator`) for speed; check quota and fall back cleanly if exhausted. Pre-crop real client photos to exact target aspect before upload. Never put camera lens tags (`50mm`) next to document descriptions.
+3. **ONE paste-once Flow Master Prompt (creator owns model choice):** Never split Flow shots into 5–7 separate `.txt` files and **never hardcode `Veo` vs `Omni 1.2 Flash`** inside shot prompts. Emit ONE `00-FLOW-AGENT-MASTER-PROMPT.txt` (≤5 clips/batch) that instructs Flow Agent to generate **separate individual videos** and ends with **exactly two editable fill-in lines** (`MODEL = ...` / `SETTINGS = ...`) for the creator.
+4. **Audio & Tamil Typography:** External Google AI Studio TTS (phonetically verified brand/town) + external **Google Lyria** music (never local synth BGM; never silently omit VO or music). Keep native clip foley intact (never blind `-an`). **Hard-ban FFmpeg `drawtext` for Tamil** — use HarfBuzz/Chromium PNG titles or `libass` (`Noto Sans Tamil`, `Spacing=0`).
+5. **AI-Shootable Physics & Clean Rebuilds:** Reject critical beats relying on micro-deformations (finger bending half a moustache) or trailing moving props (tape blade) *before* generating stills. After 1 failed take, redesign or cut around it. Whenever VO or music tempo changes, rebuild fresh from raw clips—never patch over an older render.
 
 ## Six Lean Evidence-Driven Gates
 
 | Gate | Permitted work | Evidence required to advance | Load reference |
 |---|---|---|---|
-| **01 Discover & Spine** | 1-sentence tension, verify current brand kit (not old videos), ask for **1 unexpected outside-category reference** (or propose 3 watched non-category spines), set `review_language` & Primary-First order | Brief resolved, verified brand source, **lateral reference spine** logged (`kind: "watched-lateral"` or creator reference) | [craft.md](references/craft.md) |
-| **02 Pitch** | Visible cross-provider idea threads using the **Borrowed Spine + One Problem/One Business** rule; push back on convergence | Verified child outputs + creator choice (`<thread>@<ver>`) | [bb.md](references/bb.md), [craft.md](references/craft.md) |
-| **03 Screenplay & Stranger Test** | Script with **≤15s comprehension lock**, visible causal bridge (`Action → Mechanism → Outcome`), phonetic brand check, **Tension & Silence Curve**, soundtrack choice, and **Blind Cold-Viewer Script Test** (unbriefed thread sees screen layer only) | Hash-locked screenplay + soundtrack policy + passing **blind stranger test** + creator approval | [craft.md](references/craft.md), [bb.md](references/bb.md), [production.md](references/production.md) |
-| **04 Visual Lock** | **Antigravity-routed** budgeted passes: 4A Look (1–2 hero leads + set + 1 clean proof sample without disclaimer stamps) → 4B Blocking (max 1 roll/grid) → 4C Mode-specific anchors | Visual approval + engine + edit mode (`nle-handoff` default, or opt-in `autonomous-draft`) | [craft.md](references/craft.md), [bb.md](references/bb.md), [production.md](references/production.md) |
-| **05 Production & Logging** | Ship **one canonical bundle** (`packets.py bundle --replace`): 10–15s multi-shot blocks ordered Hook → Climax → Proof + TTS & Lyria briefs; **multimodal eyes-and-ears watch** of every return → `ShotLog.json` (preserving native foley & flagging glitches) | Active variant returns accepted (or `assemble-partial` on quota cap) + `ShotLog.json` logged by a video+audio model | [production.md](references/production.md), [editing.md](references/editing.md) |
-| **06 Handoff / Draft QA** | **Mode A (Default):** Run `nle_handoff.py` → deliver `Timeline.fcpxml`, padded sub-clips (native audio kept!), clean Voice/Lyria stems & 1-page `CUT-SHEET.md` for Gokul's 15–20 min NLE finish. **Mode B (Opt-in drafts/explainers):** Multimodal-watched cut + **Unbriefed Blind MP4 Watch** | **Mode A:** Verified FCPXML + sub-clips + Cut Sheet. **Mode B:** Separate unbriefed multimodal thread watched the MP4 & passed comprehension + 7-point QA | [editing.md](references/editing.md), [bb.md](references/bb.md) |
+| **01 Project Truth** | Buyer Card (top 3 purchase checks), verify current brand assets, classify `project_type`, `creative_mode`, `edit_owner`, `voiceover`, `music`, quote `creator_request` verbatim | `gate.py lock` writes `PROJECT-BRIEF.md` + `truth_sha256` (all core fields + explicit audio choices non-empty) | [craft.md](references/craft.md) |
+| **02 Concepts** | Present 3 grounded routes matching `creator_request`: **A. Direct Showcase**, **B. 1-Benefit Human Moment**, **C. Optional Clean Creative Hook** (respect subagent cap) | Creator selects route matching `creator_request` & 30s caps | [craft.md](references/craft.md), [bb.md](references/bb.md) |
+| **03 Script & Clarity** | Literal timed script (brand + product + promise by **≤3s**, ≤3 proofs/beats, mandatory VO unless silent requested), **AI-Shootable Physics Check**, **Buyer-Persona Blind Stranger Test** | Hash-locked script on disk + `shootability_checked` + separate unbriefed stranger test passes (≤5s showcase / ≤8s story, zero confusion flags, CTA recalled) + creator approval | [craft.md](references/craft.md), [bb.md](references/bb.md) |
+| **04 Visual Lock** | Lean visual pass (4A Look → 4B 1-roll Blocking → 4C Pre-cropped Refs/Anchors). Use real client site/product photos directly whenever available | Approved visual files on disk + stable shot IDs | [production.md](references/production.md), [bb.md](references/bb.md) |
+| **05 Production & Log** | Build **ONE canonical `00-FLOW-AGENT-MASTER-PROMPT.txt`** (or Muse kit) + TTS + Lyria via `packets.py`. Inspect returns (`inspect_media.py` flags 360p/duplicates), multimodal watch → `ShotLog.json` | Required coverage accepted (or pitch substitution approved) + valid `ShotLog.json` (native foley logged, gaps/retakes clear) | [production.md](references/production.md), [editing.md](references/editing.md) |
+| **06 Edit / Handoff** | **`agent-edits-pitch`:** Multimodal-led clean edit from raw clips + HarfBuzz Tamil titles + 1 blind watch + `bb connect expose` preview link. **`human-nle-finish`:** `nle_handoff.py` (`Timeline.fcpxml` + padded sub-clips + stems + `CUT-SHEET.md`) | Owner-specific deliverable verified (no blind Codex cutting, verified Tamil shaping, verified sequence order) | [editing.md](references/editing.md), [bb.md](references/bb.md) |
 
-**Explicit scope shortcuts:** An **edit-only** or **log-and-handoff** job with supplied footage enters at **Gate 05** (cannot run `generate-video`). Standalone requests (lateral spines, script roast, voice/Lyria brief, multimodal raw-clip audit) end with that deliverable.
+## Turn Start Protocol & Helpers (`scripts/`)
 
-## Deterministic Helpers (`scripts/`)
-
-Resolve `SKILL_DIR` to this skill's folder (Python 3.10+ + FFmpeg/FFprobe; 100% offline):
-- `python3 "$SKILL_DIR/scripts/gate.py" init|hash|next|check ... [--variant ID]` — Enforces lateral spine, blind stranger tests, hash locks, anti-synth audio (music AND foley), no blind text-only editors, and Mode A/B delivery readiness.
-- `python3 "$SKILL_DIR/scripts/packets.py" bundle|muse|flow|voice|music|sfx plan.json out.zip [--replace]` — Builds one canonical ZIP (`Queue.json`, multi-shot prompts, TTS, Lyria, `Expected.csv`), archiving older ZIPs to `_superseded/`.
-- `python3 "$SKILL_DIR/scripts/nle_handoff.py" shotlog.json out_dir/` — Slices multi-shot clips into normalized padded sub-clips **keeping native audio intact**, collects separate Voice/Lyria/Overlay stems, and builds **FCPXML 1.9 (`Timeline.fcpxml`)** + `CUT-SHEET.md`.
-- `python3 "$SKILL_DIR/scripts/inspect_media.py" <path> [--verify] [--levels] [--match Expected.csv] [--qa-sheet out.png]` — Full FFmpeg decode, loudness, return matching, and QA/join strips.
+1. Read latest message + `production.json` → run `scripts/gate.py next production.json`. Work ONLY in the active gate; summarize cleanly in `review_language` (zero unrequested PDFs); **END THE TURN** at every human decision or external handoff.
+2. Offline Python 3.10+ + FFmpeg helpers (`SKILL_DIR` = this skill folder):
+   - `scripts/gate.py init|lock|hash|next|check ...` — Enforces `project_truth`, shootability, strict buyer stranger tests, anti-synth BGM, and `agent-edits-pitch` vs `human-nle-finish` delivery.
+   - `scripts/packets.py flow|bundle|muse|voice|music|sfx Plan.json OutDir/ [--zip Kit.zip] [--only IDs] [--replace]` — Emits **ONE paste-ready `00-FLOW-AGENT-MASTER-PROMPT.txt`** (with last-2-lines creator model/settings slots, zero model names in body, auto-batched ≤5 clips) + shared `References/` + consolidated `Voice.md` / `Music.md` + `Queue.json` + `Expected.csv`.
+   - `scripts/nle_handoff.py ShotLog.json NLE/ [--replace]` — Accepts both `clips[]` and `files[]` shot logs, checks sequence order, slices padded sub-clips keeping 48kHz native audio, emits `Timeline.fcpxml` + `CUT-SHEET.md`.
+   - `scripts/inspect_media.py <path> [--verify] [--levels] [--match Expected.csv] [--qa-sheet out.png]` — Decodes media, detects silent 360p downgrades & duplicate generator IDs, measures loudness, and builds QA strips.
