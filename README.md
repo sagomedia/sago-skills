@@ -97,6 +97,14 @@ A curated, battle-tested suite of agentic skills and automation CLI drivers for 
 
 ---
 
+### 6. [`sago-post`](skills/sago-post/SKILL.md) (Social posts and greetings)
+
+Creates SAGO Automations still posters, short animated greetings and captions. The skill covers editable lettering, layered parallax, choosing a musical phrase and checking the result at phone size. Supply brand artwork and music privately when needed.
+
+For example, “Make a 15-second SAGO Pongal greeting with the supplied music and a matching feed poster.” For an existing visual, ask for just the caption.
+
+---
+
 ## 🛠️ Requirements & Setup
 
 - **Python 3.10+**
